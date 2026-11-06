@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a defect or unexpected behavior in Tracewise
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! For security vulnerabilities, please use [SECURITY.md](../../SECURITY.md) instead of a public issue.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, command run, or sanitized scenario/config snippet (never include secrets or personal data).
+      placeholder: |
+        1. Run `tracewise ...`
+        2. Observe error ...
+    validations:
+      required: true
+  - type: dropdown
+    id: execution_mode
+    attributes:
+      label: Execution mode
+      options:
+        - Native Python / uv
+        - Docker / Docker Compose
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and Tracewise version (e.g., Ubuntu 24.04, Python 3.13, 0.1.0)
+    validations:
+      required: true
+  - type: textarea
+    id: doctor_output
+    attributes:
+      label: "`tracewise doctor` output (if available)"
+      render: text
