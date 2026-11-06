@@ -1,0 +1,44 @@
+# Private maintainer plans, drafts, and AI-agent prompts
+/mydocs/*
+!/mydocs/.gitkeep
+
+# Tracewise local runtime workspace, databases, and artifacts
+.tracewise/
+artifacts/
+reports/
+playwright-report/
+test-results/
+*.sqlite
+*.sqlite3
+*.db
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+wheels/
+
+# Tooling & test caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.coverage
+htmlcov/
+
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
