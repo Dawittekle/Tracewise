@@ -1,12 +1,12 @@
-# Project Guide: Local-First AI Application Testing CLI
+# Project Guide: Tracewise — Local-First Application Testing CLI
 
-**Document type:** Project vision, architecture, MVP specification, and contributor guide  
-**Status:** Draft for the initial open-source development phase  
-**Last updated:** 5 November 2026  
-**Project name:** To be selected  
+**Document type:** Project vision, architecture, and technical guide  
+**Status:** Active development — Pre-LLM foundation (M0–M8) followed by post-M8 AI capabilities  
+**Last updated:** 11 December 2026  
+**Project name:** Tracewise  
 **Initial platform:** Web applications  
-**Execution model:** Hybrid AI planning + deterministic workers  
-**Distribution model:** Local-first CLI; developers use their own LLM API keys
+**Execution model:** Deterministic core first (M0–M8), followed by hybrid AI planning + deterministic workers (post-M8)  
+**Distribution model:** Local-first CLI (native Python or optional Docker); BYOK LLM integration planned post-M8
 
 ---
 
@@ -138,29 +138,28 @@ A normal run should follow this sequence:
 
 ### 4.1 Typical CLI experience
 
-The final command name depends on the project name. In examples below, `appcheck` is a temporary placeholder.
-
 ```bash
 # Check local dependencies and configuration
-appcheck doctor
+tracewise doctor
 
 # Create a local configuration file
-appcheck init
+tracewise init
 
 # Inspect a running web application
-appcheck scan --url http://localhost:3000
+tracewise scan --url http://localhost:3000
 
-# Generate and run exploratory scenarios
-appcheck test --url http://localhost:3000
+# Validate manually authored scenarios (or run exploratory scenarios)
+tracewise scenario validate examples/scenarios
+tracewise test --url http://localhost:3000
 
 # Run an approved, configured API load profile
-appcheck load --profile smoke
+tracewise load --profile smoke
 
 # Display or export the latest report
-appcheck report --latest
+tracewise report --latest
 
 # Replay a previously recorded scenario
-appcheck replay SC-001
+tracewise replay SC-001
 ```
 
 The CLI interface may change during development. Commands must be documented and tested before being treated as stable public APIs.
@@ -421,14 +420,13 @@ Use SQLite for run metadata and relationships. Store large artifacts such as scr
 Recommended local directory:
 
 ```text
-.appcheck/
+.tracewise/
 ├── config.yaml
 ├── app_model.json
 ├── database/
 │   └── history.sqlite
 ├── scenarios/
-│   ├── generated/
-│   └── approved/
+├── perf_profiles/
 ├── runs/
 │   └── <run_id>/
 │       ├── report.html
@@ -441,7 +439,7 @@ Recommended local directory:
 └── cache/
 ```
 
-Add `.appcheck/` to `.gitignore` by default. Developers can later export approved tests and sanitized artifacts separately.
+Add `.tracewise/` to `.gitignore` by default. Developers can later export approved tests and sanitized artifacts separately.
 
 Reports must be readable offline and include a summary, findings by priority, evidence, reproduction steps, performance results, and token/cost accounting.
 
@@ -497,11 +495,13 @@ Reports must be readable offline and include a summary, findings by priority, ev
 ```text
 project-root/
 ├── README.md
-├── GUIDE.md
-├── CONTRIBUTING.md
+├── LICENSE
 ├── CODE_OF_CONDUCT.md
 ├── SECURITY.md
-├── LICENSE
+├── CHANGELOG.md
+├── Dockerfile
+├── .dockerignore
+├── compose.yaml
 ├── pyproject.toml
 ├── uv.lock
 ├── .gitignore
@@ -510,33 +510,37 @@ project-root/
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
-│   ├── architecture.md
-│   ├── configuration.md
-│   ├── scenario-schema.md
-│   ├── safety-and-privacy.md
+│   ├── README.md
+│   ├── PROJECT_GUIDE.md
+│   ├── CONTRIBUTING.md
 │   ├── roadmap.md
+│   ├── architecture/
+│   ├── specifications/
+│   ├── guides/
 │   └── decisions/
 ├── src/
-│   └── <package_name>/
+│   └── tracewise/
 │       ├── cli/
+│       ├── config/
 │       ├── core/
 │       ├── discovery/
-│       ├── intelligence/
-│       ├── llm/
-│       ├── execution/
-│       ├── performance/
+│       ├── scenarios/
+│       ├── browser/
+│       ├── orchestration/
+│       ├── evidence/
 │       ├── analysis/
 │       ├── storage/
-│       └── reporting/
+│       ├── reporting/
+│       └── performance/
 ├── tests/
 │   ├── unit/
 │   ├── integration/
-│   ├── fixtures/
-│   └── sample_apps/
+│   ├── e2e/
+│   ├── security/
+│   └── fixtures/
 └── examples/
-    ├── basic-web-app/
-    ├── authenticated-web-app/
-    └── api-load-profile/
+    ├── demo-app/
+    └── scenarios/
 ```
 
 The structure is a guide, not a requirement to create every directory immediately. Add a module when a working feature needs it.
@@ -827,6 +831,8 @@ The MVP is ready for an initial public release when:
 
 The roadmap is capability-based, not date-based. Each phase should be completed and evaluated before expanding scope.
 
+> **Current execution order:** Tracewise builds the **Pre-LLM Deterministic Foundation (M0–M8)** first—delivering governance, Python packaging, optional Docker execution, target safety, read-only discovery, manual scenarios, Playwright execution, deterministic detectors, SQLite history/reports, and controlled k6 load testing before any LLM integration. See [roadmap.md](roadmap.md) for the active M0–M8 milestone sequence; AI-assisted scenario planning and token accounting follow after M8.
+
 ### Phase 0 — Project foundation
 
 - Choose a project name and license.
@@ -920,93 +926,13 @@ The roadmap is capability-based, not date-based. Each phase should be completed 
 
 The project must keep unit and CI tests runnable without an API key.
 
-### 13.3 Expected setup workflow
-
-Once the repository is created and its package metadata is available, the development workflow should look similar to:
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd <repository-directory>
-
-# Install dependencies
-uv sync
-
-# Install the browser used by the test suite
-uv run playwright install chromium
-
-# Run automated tests
-uv run pytest
-
-# Check formatting and lint rules
-uv run ruff check .
-uv run ruff format --check .
-
-# Run the CLI locally
-uv run <cli-command> doctor
-```
-
-The final command name and development extras depend on the package configuration. The maintainers should keep these instructions accurate as the repository evolves.
-
-### 13.4 Coding standards
-
-- Use type hints for public functions and core interfaces.
-- Use Pydantic for externally supplied configuration and structured LLM output.
-- Keep core models independent of vendor SDKs and execution frameworks.
-- Keep modules focused; avoid very large files.
-- Prefer explicit error types and actionable error messages.
-- Do not silently swallow exceptions.
-- Avoid global mutable state.
-- Use async APIs consistently in the orchestration path.
-- Ensure every browser, subprocess, database, and file resource is closed or cleaned up.
-- Add comments when explaining a non-obvious invariant or safety decision, not to narrate obvious code.
-- Do not log secrets, credentials, or sensitive user data.
-
-### 13.5 Testing expectations for pull requests
-
-Every behavior change should include appropriate tests.
-
-- **Core logic:** Unit tests.
-- **Provider integrations:** Mocked request and response tests.
-- **Browser behavior:** Local fixture application tests.
-- **k6 parsing:** Fixed sample output tests.
-- **Safety behavior:** Tests for forbidden actions, origin restrictions, and redaction.
-- **Documentation changes:** Verify command names, configuration examples, and links.
-
-A pull request should not depend on a developer's personal API key or a public website being available.
-
-### 13.6 Pull-request checklist
-
-Before submitting a PR, confirm:
-
-- [ ] The change has a clear purpose and scope.
-- [ ] Related issue or design discussion is linked, if applicable.
-- [ ] Tests have been added or updated.
-- [ ] Lint and formatting checks pass.
-- [ ] Documentation and examples are updated.
-- [ ] No API keys, secrets, personal data, or test artifacts are committed.
-- [ ] New dependencies are justified.
-- [ ] Public schemas remain compatible or are explicitly versioned.
-- [ ] Safety controls have not been weakened.
-
-### 13.7 Suggested contribution areas
-
-- CLI commands and help text.
-- Route discovery and DOM inspection.
-- Scenario schema and validation.
-- Playwright action adapters.
-- Worker scheduling and reliability.
-- LLM provider adapters and cost normalization.
-- Finding classification and deduplication.
-- k6 profile generation and result parsing.
-- HTML report design.
-- Sample applications and benchmark scenarios.
-- Documentation, tutorials, and translations.
-
-
 ---
 
 ## 13. Contributor Guide
+
+See the canonical **[Contributing Guide](CONTRIBUTING.md)** for development environment setup, coding standards, testing expectations, and pull-request guidelines.
+
+The subsections below summarize the core engineering expectations:
 
 This is an open-source project. Contributors should be able to understand the architecture, set up the development environment, make a focused change, and verify it without needing a paid LLM API key.
 
@@ -1240,21 +1166,23 @@ A search-engine result is not legal clearance. Do not make branding, package, or
 
 ## 16. Project Governance and Open-Source Maintenance
 
-### 16.1 Recommended repository documents
+### 16.1 Repository documents
 
-The public repository should eventually include:
+The public repository includes:
 
-- `README.md` — what the project does, a short demo, installation, and quick start.
-- `GUIDE.md` — this broader project and architecture guide.
-- `CONTRIBUTING.md` — setup, code standards, and pull-request process.
+- `README.md` — public introduction, pre-LLM vs post-M8 overview, and links to docs.
+- `docs/PROJECT_GUIDE.md` — this broader project vision and architecture guide.
+- `docs/CONTRIBUTING.md` — canonical setup, code standards, and pull-request process.
+- `docs/README.md` — documentation index.
+- `docs/roadmap.md` — public milestone roadmap.
 - `CODE_OF_CONDUCT.md` — community expectations.
 - `SECURITY.md` — how to report vulnerabilities responsibly.
-- `LICENSE` — the project's chosen open-source license.
+- `LICENSE` — the MIT License.
 - `CHANGELOG.md` — user-visible changes.
 
-### 16.2 License recommendation
+### 16.2 License decision
 
-Choose a license before accepting substantial external contributions. Apache-2.0 is worth considering for a developer tool because it is permissive and includes an explicit patent license. MIT is another simple permissive option. The maintainers should make the final decision after considering the project's goals and any organizational requirements. This guide is not legal advice.
+Tracewise is released under the **MIT License** (`LICENSE`). See [ADR-0001](decisions/ADR-0001-pre-llm-foundation-and-tech-stack.md).
 
 ### 16.3 Project decision records
 
