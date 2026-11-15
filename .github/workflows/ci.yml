@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-type:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups --python 3.13
+
+      - name: Run Ruff lint
+        run: uv run ruff check .
+
+      - name: Run Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Run Pyright type check
+        run: uv run pyright
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups --python ${{ matrix.python-version }}
+
+      - name: Run unit, integration, and security tests
+        run: uv run pytest -m "not docker and not browser and not performance"
+
+  browser-integration:
+    name: Browser Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies and Chromium
+        run: |
+          uv sync --locked --all-groups --python 3.13
+          uv run playwright install --with-deps chromium
+
+      - name: Run browser integration tests
+        run: uv run pytest -m "browser and not docker"
+
+  package-build:
+    name: Package Build & Wheel Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Install built wheel into fresh isolated venv
+        run: |
+          uv venv --python 3.13 /tmp/tracewise-wheel-smoke
+          uv pip install --python /tmp/tracewise-wheel-smoke/bin/python dist/*.whl
+          /tmp/tracewise-wheel-smoke/bin/tracewise --help
+          /tmp/tracewise-wheel-smoke/bin/tracewise --version
+          /tmp/tracewise-wheel-smoke/bin/tracewise doctor --json --workspace /tmp/tracewise-smoke-ws
+
+  docker-smoke:
+    name: Docker Build & Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Tracewise Docker image
+        run: docker build -t tracewise:ci .
+
+      - name: Verify non-root user, excluded private files, and CLI smoke run
+        run: |
+          test "$(docker run --rm --entrypoint id tracewise:ci -un)" = "pwuser"
+          docker run --rm --entrypoint sh tracewise:ci -c 'test ! -e /app/mydocs && test ! -e /app/.git && test ! -e /app/.env'
+          docker run --rm --init --shm-size=2g tracewise:ci --help
+          docker run --rm --init --shm-size=2g tracewise:ci doctor --json
