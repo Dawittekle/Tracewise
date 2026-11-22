@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "SC-002",
+  "name": "Submit feedback form with validation and success path",
+  "goal": "Verify empty feedback shows an error alert and valid feedback succeeds.",
+  "preconditions": ["Demo app is running"],
+  "risk": "medium",
+  "tags": ["forms", "validation"],
+  "steps": [
+    {"action": "navigate", "target": "/feedback"},
+    {"action": "click", "target": {"role": "button", "name": "Send feedback"}},
+    {"action": "assert_visible", "target": {"role": "alert"}},
+    {"action": "assert_text", "target": {"role": "alert"}, "expected": "Message is required."},
+    {"action": "click", "target": {"role": "link", "name": "Try again"}},
+    {"action": "fill", "target": {"label": "Email"}, "value": "tester@example.test"},
+    {"action": "select", "target": {"label": "Topic"}, "value": "bug"},
+    {"action": "check", "target": {"label": "Subscribe"}},
+    {"action": "fill", "target": {"label": "Message"}, "value": "Found an edge case."},
+    {"action": "click", "target": {"role": "button", "name": "Send feedback"}},
+    {"action": "assert_text", "target": {"test_id": "feedback-success"}, "expected": "Thank you for your feedback."}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "SC-001",
+  "name": "Browse product catalog and inspect product details",
+  "goal": "Verify a user can navigate from the home page to a product detail page.",
+  "preconditions": ["Demo app is running"],
+  "risk": "low",
+  "tags": ["smoke", "navigation"],
+  "steps": [
+    {"action": "navigate", "target": "/"},
+    {"action": "assert_visible", "target": {"role": "heading", "name": "Tracewise Demo Store"}},
+    {"action": "click", "target": {"test_id": "browse-products"}},
+    {"action": "assert_url", "expected": "/products", "match": "contains"},
+    {"action": "click", "target": {"role": "link", "name": "Starter Widget"}},
+    {"action": "assert_visible", "target": {"role": "heading", "name": "Product details"}},
+    {"action": "assert_text", "target": {"test_id": "product-name"}, "expected": "Starter Widget", "exact": true},
+    {"action": "screenshot", "name": "product_details"}
+  ]
+}
