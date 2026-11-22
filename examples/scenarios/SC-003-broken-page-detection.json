@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "SC-003",
+  "name": "Visit broken diagnostics page",
+  "goal": "Exercise unhandled pageerror and failing first-party API detection.",
+  "preconditions": ["Demo app is running"],
+  "risk": "low",
+  "tags": ["diagnostics", "errors"],
+  "steps": [
+    {"action": "navigate", "target": "/broken"},
+    {"action": "wait_for", "target": {"role": "heading", "name": "Broken Diagnostics Page"}},
+    {"action": "assert_visible", "target": {"role": "heading", "name": "Broken Diagnostics Page"}},
+    {"action": "screenshot", "name": "broken_page"}
+  ]
+}

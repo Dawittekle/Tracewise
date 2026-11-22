@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "SC-004",
+  "name": "Sign in with synthetic demo credentials",
+  "goal": "Verify login workflow and secret redaction for sensitive password inputs.",
+  "preconditions": ["Demo app is running"],
+  "risk": "medium",
+  "tags": ["auth", "redaction"],
+  "steps": [
+    {"action": "navigate", "target": "/login"},
+    {"action": "fill", "target": {"label": "Email"}, "value": "demo@example.test"},
+    {"action": "fill", "target": {"label": "Password"}, "value": "demo-secret-123", "sensitive": true},
+    {"action": "click", "target": {"role": "button", "name": "Sign in"}},
+    {"action": "assert_text", "target": {"test_id": "login-success"}, "expected": "Signed in as demo@example.test"}
+  ]
+}
