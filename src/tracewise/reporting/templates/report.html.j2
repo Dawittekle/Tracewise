@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline';"
+  />
+  <title>Tracewise Report - {{ run.run_id }}</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --pass: #15803d;
+      --fail: #b91c1c;
+      --warn: #b45309;
+      --info: #1d4ed8;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .sev-critical, .sev-high, .status-failed, .status-error { color: var(--fail); }
+    .sev-medium, .status-suspected { color: var(--warn); }
+    .sev-low, .sev-informational { color: var(--info); }
+    .status-passed, .status-confirmed { color: var(--pass); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid var(--border); }
+    code { background: rgba(148, 163, 184, 0.15); padding: 0.1rem 0.3rem; border-radius: 3px; }
+    .notice { border-left: 4px solid var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Tracewise Run Report</h1>
+      <p>
+        <strong>Run ID:</strong> <code>{{ run.run_id }}</code> |
+        <strong>Target:</strong> <code>{{ run.base_url }}</code> |
+        <strong>Status:</strong> <span class="badge status-{{ run.status }}">{{ run.status.upper() }}</span>
+      </p>
+      <div class="grid">
+        <div><strong>Scenarios:</strong> {{ passed_count }} / {{ total_scenarios }} passed</div>
+        <div><strong>Findings:</strong> {{ run.findings | length }}</div>
+        <div><strong>Duration:</strong> {{ run.duration_ms }} ms</div>
+        <div><strong>Workers:</strong> {{ run.workers_used }}</div>
+      </div>
+    </div>
+
+    {% if bundle.has_visual_artifacts %}
+    <div class="card notice">
+      <strong>Privacy Notice:</strong> {{ bundle.privacy_notice }}
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Scenarios</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Status</th><th>Duration</th></tr>
+        </thead>
+        <tbody>
+          {% for res in run.results %}
+          <tr>
+            <td><code>{{ res.scenario_id }}</code></td>
+            <td>{{ res.scenario_name }}</td>
+            <td><span class="badge status-{{ res.status }}">{{ res.status }}</span></td>
+            <td>{{ res.duration_ms }} ms</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Findings ({{ run.findings | length }})</h2>
+      {% if not run.findings %}
+        <p>No findings were detected in this run.</p>
+      {% else %}
+        {% for f in run.findings %}
+        <div class="card">
+          <h3>{{ f.id }}: {{ f.title }}</h3>
+          <p>
+            <span class="badge sev-{{ f.severity }}">{{ f.severity.upper() }}</span>
+            <span class="badge status-{{ f.status }}">{{ f.status }}</span>
+            <span class="badge">confidence: {{ f.confidence }}</span>
+            <span class="badge">occurrences: {{ f.occurrence_count }}</span>
+          </p>
+          <p><strong>Route:</strong> <code>{{ f.route }}</code></p>
+          <p>{{ f.description }}</p>
+          {% if f.reproduction_steps %}
+          <details>
+            <summary>Reproduction steps ({{ f.reproduction_steps | length }})</summary>
+            <ol>
+              {% for step in f.reproduction_steps %}
+              <li><code>{{ step }}</code></li>
+              {% endfor %}
+            </ol>
+          </details>
+          {% endif %}
+          {% if f.suggested_next_action %}
+          <p><strong>Next action:</strong> {{ f.suggested_next_action }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if run.evidence_artifacts %}
+    <div class="card">
+      <h2>Evidence Artifacts</h2>
+      <ul>
+        {% for art in run.evidence_artifacts %}
+        <li>
+          <code>{{ art.id }}</code> ({{ art.kind }}) —
+          <a href="{{ art.relative_path }}">{{ art.relative_path }}</a>
+          ({{ art.byte_size }} bytes, sha256 <code>{{ art.sha256[:12] }}...</code>)
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if bundle.performance_runs %}
+    <div class="card">
+      <h2>API Performance Runs (Grafana k6)</h2>
+      {% for perf in bundle.performance_runs %}
+      <div class="card">
+        <h3>{{ perf.profile_id }} — <code>{{ perf.target_origin }}</code></h3>
+        <p>
+          <strong>Workload:</strong> {{ perf.vus }} VUs / {{ perf.duration_seconds }}s |
+          <strong>Requests:</strong> {{ perf.total_requests }} ({{ "%.1f"|format(perf.rps) }} req/s) |
+          <strong>p95:</strong> {{ "%.1f"|format(perf.latency_p95_ms) }} ms |
+          <strong>Thresholds Passed:</strong> {{ perf.thresholds_passed }}
+        </p>
+        <p>
+          <small>
+            Generator: {{ perf.generator.runtime_mode }} ({{ perf.generator.cpu_count }} CPUs).
+            {{ perf.generator.disclaimer }}
+          </small>
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
