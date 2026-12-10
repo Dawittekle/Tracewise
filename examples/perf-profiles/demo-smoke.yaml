@@ -1,0 +1,15 @@
+schema_version: 1
+id: PERF-DEMO-SMOKE
+name: Demo app API smoke profile
+target_base_url: http://127.0.0.1:8000
+vus: 5
+duration_seconds: 5
+max_rps: 25
+thresholds:
+  p95_ms: 500
+  max_error_rate: 0.05
+endpoints:
+  - method: GET
+    path: /api/health
+  - method: GET
+    path: /api/items
