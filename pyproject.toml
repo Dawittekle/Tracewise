@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tracewise"
+version = "0.1.0a1"
+description = "Local-first web application testing CLI."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "Dawit" }]
+keywords = ["testing", "cli", "playwright", "qa", "web"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "jinja2>=3.1.4,<4",
+    "playwright==1.58.0",
+    "pydantic>=2.10,<3",
+    "pyyaml>=6.0.2,<7",
+    "typer>=0.15,<1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Dawittekle/Tracewise"
+Repository = "https://github.com/Dawittekle/Tracewise"
+Issues = "https://github.com/Dawittekle/Tracewise/issues"
+
+[project.scripts]
+tracewise = "tracewise.cli.app:main"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.390,<2",
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+    "ruff>=0.9,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tracewise"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "RUF",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers"]
+markers = [
+    "unit: Fast pure-Python unit tests",
+    "integration: Integration tests against local fixtures or adapters",
+    "browser: Tests requiring Playwright browser binaries",
+    "docker: Tests requiring Docker Engine / Compose",
+    "performance: Tests requiring Grafana k6",
+    "security: Target safety, redaction, escaping, and boundary tests",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+include = ["src", "tests"]
