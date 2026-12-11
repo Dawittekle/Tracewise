@@ -1,0 +1,44 @@
+services:
+  tracewise:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tracewise:local
+    init: true
+    user: pwuser
+    shm_size: ${TRACEWISE_SHM_SIZE:-2gb}
+    environment:
+      TRACEWISE_WORKSPACE: /data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - tracewise_data:/data
+    networks:
+      - tracewise_net
+
+  demo-app:
+    build:
+      context: ./examples/demo-app
+      dockerfile: Dockerfile
+    image: tracewise-demo-app:local
+    init: true
+    expose:
+      - "8000"
+    networks:
+      - tracewise_net
+
+  k6:
+    image: grafana/k6:0.55.0
+    profiles: ["perf"]
+    volumes:
+      - tracewise_data:/data
+    networks:
+      - tracewise_net
+
+volumes:
+  tracewise_data:
+
+networks:
+  tracewise_net:
+    driver: bridge
+
