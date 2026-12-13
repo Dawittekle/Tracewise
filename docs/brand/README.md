@@ -23,7 +23,11 @@
 ### `png/` — Standard Transparent Raster Exports
 Generated deterministically from `svg/` using `uv run python scripts/render_brand_assets.py --verify-iou`:
 - Standalone mark exports: `tracewise-mark-{16,24,32,48,64,128,256,512}.png` (transparent RGBA).
-- Horizontal lockup exports: `tracewise-lockup-horizontal.png` and `tracewise-lockup-horizontal-reversed.png` (`528×128` transparent RGBA).
+- Horizontal lockup exports: `tracewise-lockup-horizontal.png` and `tracewise-lockup-horizontal-reversed.png` (`528×128` transparent RGBA; used via GitHub raw URL in `README.md` for GitHub and PyPI compatibility).
+- GitHub social preview: [`png/tracewise-social-preview.png`](png/tracewise-social-preview.png) (`1280×640`, solid `#11161B` background, `< 1 MB`). Upload in GitHub **Settings → General → Social preview**.
+
+### `fonts/` — Bundled Offline Report Typography
+- Subsetted Latin WOFF2 weights (`400`, `600`) for **IBM Plex Sans** and **IBM Plex Mono**, accompanied by [`fonts/OFL-1.1.txt`](fonts/OFL-1.1.txt) and [`fonts/NOTICES.md`](fonts/NOTICES.md), synced into `src/tracewise/reporting/assets/fonts/` for offline HTML reports.
 
 ### Documentation
 - [`BRAND_GUIDE.md`](BRAND_GUIDE.md) — Construction geometry, clear space, minimum sizes, color tokens, WCAG 2.2 AA contrast ratios, typography, and incorrect usage rules.

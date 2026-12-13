@@ -1,4 +1,4 @@
-# Tracewise
+![Tracewise](https://raw.githubusercontent.com/Dawittekle/Tracewise/main/docs/brand/png/tracewise-lockup-horizontal.png)
 
 **Find the bugs your test suite doesn't know to look for.**
 
