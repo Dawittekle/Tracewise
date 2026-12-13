@@ -58,8 +58,7 @@ def test_wheel_and_sdist_contents_and_clean_install_report(tmp_path: Path) -> No
             for n in sdist_names
         )
         assert any(
-            n.endswith("src/tracewise/reporting/assets/fonts/OFL-1.1.txt")
-            for n in sdist_names
+            n.endswith("src/tracewise/reporting/assets/fonts/OFL-1.1.txt") for n in sdist_names
         )
 
     # Install built wheel into an isolated venv and run offline from outside the repo.

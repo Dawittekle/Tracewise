@@ -53,11 +53,7 @@ class TraceStatus:
         json_output: bool = False,
     ) -> None:
         self._ctx = ctx or get_console_context(json_output=json_output)
-        self._enabled = (
-            self._ctx.animations_enabled
-            and not json_output
-            and not self._ctx.quiet
-        )
+        self._enabled = self._ctx.animations_enabled and not json_output and not self._ctx.quiet
         self._renderable = _TraceRenderable(
             message,
             unicode_enabled=self._ctx.unicode_enabled,

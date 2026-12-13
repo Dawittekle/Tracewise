@@ -94,9 +94,7 @@ async def execute_scenarios(
         nonlocal completed
         async with sem:
             if on_progress is not None:
-                on_progress(
-                    f"Executing scenario {idx + 1}/{len(scenarios)} ({scenario.id})…"
-                )
+                on_progress(f"Executing scenario {idx + 1}/{len(scenarios)} ({scenario.id})…")
             res = await execute_one(
                 scenario,
                 base_url=base_url,

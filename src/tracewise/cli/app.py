@@ -86,9 +86,7 @@ def root_callback(
 ) -> None:
     """Tracewise CLI root options."""
     configure_logging(verbose=verbose, quiet=quiet)
-    set_console_context(
-        create_console_context(quiet=quiet, verbose=verbose, no_color=no_color)
-    )
+    set_console_context(create_console_context(quiet=quiet, verbose=verbose, no_color=no_color))
 
 
 def main() -> None:

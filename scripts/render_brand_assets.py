@@ -122,6 +122,7 @@ def render_all(*, verify_iou: bool = False) -> float | None:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         try:
+
             def _render_with_browser(svg_file: Path, dest: Path, w: int, h: int) -> None:
                 svg_text = svg_file.read_text(encoding="utf-8")
                 title = html.escape(svg_file.name)

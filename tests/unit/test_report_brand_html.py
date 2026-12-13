@@ -57,8 +57,7 @@ def test_offline_html_report_embeds_fonts_svgs_and_brand_tokens() -> None:
 
     # Offline CSP and zero external resource requests.
     expected_csp = (
-        "default-src 'none'; img-src 'self' data:; "
-        "font-src data:; style-src 'unsafe-inline';"
+        "default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline';"
     )
     assert expected_csp in html_out
     assert not re.search(r"<(script|link)\b", html_out, re.IGNORECASE)
@@ -66,7 +65,7 @@ def test_offline_html_report_embeds_fonts_svgs_and_brand_tokens() -> None:
     assert not re.search(r'<img[^>]+src=["\']https?://', html_out, re.IGNORECASE)
 
     # Embedded IBM Plex WOFF2 fonts decode cleanly.
-    font_b64_matches = re.findall(r'data:font/woff2;base64,([A-Za-z0-9+/=]+)', html_out)
+    font_b64_matches = re.findall(r"data:font/woff2;base64,([A-Za-z0-9+/=]+)", html_out)
     assert len(font_b64_matches) == 4
     for encoded in font_b64_matches:
         assert base64.b64decode(encoded)[:4] == b"wOF2"
