@@ -8,6 +8,8 @@ from typing import Annotated
 
 import typer
 
+from tracewise.cli.console import emit_json, get_console_context
+from tracewise.cli.progress import trace_status
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.core.errors import EXIT_FAILURE, PerformanceError
@@ -97,12 +99,15 @@ def load_command(
     perf_id = f"perf-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:6]}"
     perf_dir = (ws_dir / "performance" / perf_id).resolve()
 
+    ctx = get_console_context(json_output=json_output)
+
     if dry_run:
         perf_dir.mkdir(parents=True, exist_ok=True)
         script_file = perf_dir / "script.js"
         script_file.write_text(generate_k6_script(profile), encoding="utf-8")
-        typer.echo(format_dry_run_preview(profile, scope))
-        typer.echo(f"\nGenerated k6 script: {script_file}")
+        if not ctx.quiet:
+            ctx.out.print(format_dry_run_preview(profile, scope))
+            ctx.out.print(f"\n[muted]Generated k6 script:[/muted] [path]{script_file}[/path]")
         return
 
     if import_summary is not None:
@@ -126,20 +131,26 @@ def load_command(
             approve_load=approve_load,
             confirm_target=confirm_target,
         )
-        metrics = run_k6_profile(profile, scope, output_dir=perf_dir)
+        with trace_status(
+            f"Running k6 load profile {profile.id} ({profile.vus} VUs)…",
+            ctx=ctx,
+            json_output=json_output,
+        ):
+            metrics = run_k6_profile(profile, scope, output_dir=perf_dir)
 
     RunRepository(ws_dir).save_load_run(perf_id, metrics)
 
     if json_output:
-        typer.echo(metrics.model_dump_json(indent=2))
-    else:
-        typer.echo(
-            f"Load Run {perf_id} ({metrics.profile_id}): "
+        emit_json(metrics.model_dump_json(indent=2))
+    elif not ctx.quiet:
+        st_style = "success" if metrics.thresholds_passed else "error"
+        ctx.out.print(
+            f"Load Run [command]{perf_id}[/command] ({metrics.profile_id}): "
             f"{metrics.total_requests} reqs, {metrics.rps:.1f} req/s, "
             f"p95={metrics.latency_p95_ms:.1f}ms, error_rate={metrics.error_rate:.2%}, "
-            f"thresholds_passed={metrics.thresholds_passed}"
+            f"thresholds_passed=[{st_style}]{metrics.thresholds_passed}[/{st_style}]"
         )
-        typer.echo(f"Disclaimer: {metrics.generator.disclaimer}")
+        ctx.out.print(f"[muted]Disclaimer:[/muted] {metrics.generator.disclaimer}")
 
     if not metrics.thresholds_passed:
         raise typer.Exit(code=EXIT_FAILURE)

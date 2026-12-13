@@ -6,6 +6,8 @@ from typing import Annotated
 
 import typer
 
+from tracewise.cli.console import emit_json, get_console_context
+from tracewise.cli.progress import trace_status
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.core.errors import EXIT_FAILURE, ConfigError
@@ -112,43 +114,55 @@ def test_command(
     artifact_dir = (ws_dir / "runs" / run_id).resolve()
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
-    summary = asyncio.run(
-        execute_scenarios(
-            scenario_objs,
-            base_url=target_url,
-            scope=scope,
-            run_id=run_id,
-            workers=workers or cfg.execution.workers,
-            max_scenarios=cfg.execution.max_scenarios,
-            action_timeout_ms=cfg.execution.action_timeout_ms,
-            scenario_timeout_seconds=cfg.execution.scenario_timeout_seconds,
-            headless=cfg.execution.headless,
-            artifact_dir=artifact_dir,
-            include_screenshots=cfg.report.include_screenshots,
-            include_traces=False if no_traces else cfg.report.include_traces,
+    ctx = get_console_context(json_output=json_output)
+    with trace_status(
+        f"Executing {len(scenario_objs)} scenario(s)…", ctx=ctx, json_output=json_output
+    ) as status:
+        summary = asyncio.run(
+            execute_scenarios(
+                scenario_objs,
+                base_url=target_url,
+                scope=scope,
+                run_id=run_id,
+                workers=workers or cfg.execution.workers,
+                max_scenarios=cfg.execution.max_scenarios,
+                action_timeout_ms=cfg.execution.action_timeout_ms,
+                scenario_timeout_seconds=cfg.execution.scenario_timeout_seconds,
+                headless=cfg.execution.headless,
+                artifact_dir=artifact_dir,
+                include_screenshots=cfg.report.include_screenshots,
+                include_traces=False if no_traces else cfg.report.include_traces,
+                on_progress=status.update,
+            )
         )
-    )
-    RunRepository(ws_dir).save_run(summary, scenarios=scenario_objs)
-    write_reports(summary, artifact_dir, cfg.report.formats)
+        status.update("Saving run history and reports…")
+        RunRepository(ws_dir).save_run(summary, scenarios=scenario_objs)
+        write_reports(summary, artifact_dir, cfg.report.formats)
 
     if json_output:
-        typer.echo(summary.model_dump_json(indent=2))
-    else:
+        emit_json(summary.model_dump_json(indent=2))
+    elif not ctx.quiet:
         passed = sum(1 for r in summary.results if r.status == "passed")
-        typer.echo(
-            f"Run {summary.run_id}: {summary.status.upper()} "
+        status_style = "success" if summary.status == "passed" else "error"
+        ctx.out.print(
+            f"Run [command]{summary.run_id}[/command]: "
+            f"[{status_style}]{summary.status.upper()}[/{status_style}] "
             f"({passed}/{len(summary.results)} scenarios passed, {summary.duration_ms}ms)"
         )
         for res in summary.results:
-            typer.echo(f"  - {res.scenario_id}: {res.status} ({res.duration_ms}ms)")
+            res_style = "success" if res.status == "passed" else "error"
+            ctx.out.print(
+                f"  - {res.scenario_id}: [{res_style}]{res.status}[/{res_style}] "
+                f"({res.duration_ms}ms)"
+            )
         if summary.findings:
-            typer.echo(f"Findings ({len(summary.findings)}):")
+            ctx.out.print(f"[warning]Findings ({len(summary.findings)}):[/warning]")
             for finding in summary.findings:
-                typer.echo(
+                ctx.out.print(
                     f"  - [{finding.severity.upper()}/{finding.status}] "
                     f"{finding.id}: {finding.title} (x{finding.occurrence_count})"
                 )
-        typer.echo(f"Artifacts: {artifact_dir}")
+        ctx.out.print(f"[muted]Artifacts:[/muted] [path]{artifact_dir}[/path]")
 
     if summary.status != "passed":
         raise typer.Exit(code=EXIT_FAILURE)

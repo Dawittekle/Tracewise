@@ -4,7 +4,11 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import typer
+from rich import box
+from rich.table import Table
 
+from tracewise.cli.console import get_console_context
+from tracewise.cli.progress import trace_status
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.reporting.models import ReportFormat, write_reports
@@ -52,7 +56,18 @@ def report_command(
     )
     out_dir = output.expanduser().resolve() if output is not None else default_dir
 
-    written = write_reports(summary, out_dir, formats, performance_runs=perf_runs)
-    typer.echo(f"Generated reports for {summary.run_id} in {out_dir}:")
-    for label, path in written.items():
-        typer.echo(f"  - {label}: {path}")
+    ctx = get_console_context()
+    with trace_status(f"Generating reports for {summary.run_id}…", ctx=ctx):
+        written = write_reports(summary, out_dir, formats, performance_runs=perf_runs)
+
+    if not ctx.quiet:
+        ctx.out.print(
+            f"[success]Generated reports[/success] for [command]{summary.run_id}[/command] "
+            f"in [path]{out_dir}[/path]:"
+        )
+        table = Table(box=box.SIMPLE_HEAD, show_edge=False, pad_edge=False)
+        table.add_column("Format", style="command", no_wrap=True)
+        table.add_column("Path", style="path")
+        for label, path in written.items():
+            table.add_row(label, str(path))
+        ctx.out.print(table)

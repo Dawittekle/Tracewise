@@ -6,6 +6,8 @@ from typing import Annotated
 
 import typer
 
+from tracewise.cli.console import emit_json, get_console_context
+from tracewise.cli.progress import trace_status
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.core.errors import EXIT_FAILURE
@@ -80,29 +82,35 @@ def replay_command(
     artifact_dir = (ws_dir / "runs" / new_run_id).resolve()
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
-    summary = asyncio.run(
-        execute_scenarios(
-            validated,
-            base_url=target_url,
-            scope=scope,
-            run_id=new_run_id,
-            workers=1,
-            max_scenarios=cfg.execution.max_scenarios,
-            action_timeout_ms=cfg.execution.action_timeout_ms,
-            scenario_timeout_seconds=cfg.execution.scenario_timeout_seconds,
-            headless=cfg.execution.headless,
-            artifact_dir=artifact_dir,
-            include_screenshots=cfg.report.include_screenshots,
-            include_traces=cfg.report.include_traces,
+    ctx = get_console_context(json_output=json_output)
+    with trace_status(f"Replaying {source_run_id}…", ctx=ctx, json_output=json_output) as status:
+        summary = asyncio.run(
+            execute_scenarios(
+                validated,
+                base_url=target_url,
+                scope=scope,
+                run_id=new_run_id,
+                workers=1,
+                max_scenarios=cfg.execution.max_scenarios,
+                action_timeout_ms=cfg.execution.action_timeout_ms,
+                scenario_timeout_seconds=cfg.execution.scenario_timeout_seconds,
+                headless=cfg.execution.headless,
+                artifact_dir=artifact_dir,
+                include_screenshots=cfg.report.include_screenshots,
+                include_traces=cfg.report.include_traces,
+                on_progress=status.update,
+            )
         )
-    )
     repo.save_run(summary, scenarios=validated)
 
     if json_output:
-        typer.echo(summary.model_dump_json(indent=2))
-    else:
-        typer.echo(
-            f"Replayed from {source_run_id} -> {summary.run_id}: {summary.status.upper()} "
+        emit_json(summary.model_dump_json(indent=2))
+    elif not ctx.quiet:
+        status_style = "success" if summary.status == "passed" else "error"
+        ctx.out.print(
+            f"Replayed from [command]{source_run_id}[/command] -> "
+            f"[command]{summary.run_id}[/command]: "
+            f"[{status_style}]{summary.status.upper()}[/{status_style}] "
             f"({len(summary.results)} scenario(s))"
         )
 

@@ -4,7 +4,10 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from rich import box
+from rich.table import Table
 
+from tracewise.cli.console import emit_json, get_console_context
 from tracewise.config.doctor import run_doctor
 from tracewise.core.errors import EXIT_FAILURE
 
@@ -38,13 +41,23 @@ def doctor_command(
     report = run_doctor(workspace=workspace, config_path=config)
 
     if json_output:
-        typer.echo(report.model_dump_json(indent=2))
+        emit_json(report.model_dump_json(indent=2))
     else:
-        for check in report.checks:
-            badge = check.status.upper()
-            typer.echo(f"[{badge}] {check.name}: {check.detail}")
-            if check.remediation:
-                typer.echo(f"       -> {check.remediation}")
+        ctx = get_console_context()
+        if not ctx.quiet:
+            table = Table(box=box.SIMPLE_HEAD, show_edge=False, pad_edge=False)
+            table.add_column("Status", no_wrap=True)
+            table.add_column("Check", style="command", no_wrap=True)
+            table.add_column("Detail")
+            style_map = {"ok": "success", "warn": "warning", "fail": "error"}
+            for check in report.checks:
+                badge = f"[{check.status.upper()}]"
+                style = style_map.get(check.status, "primary")
+                detail = check.detail
+                if check.remediation:
+                    detail = f"{detail}\n-> {check.remediation}"
+                table.add_row(f"[{style}]{badge}[/{style}]", check.name, detail)
+            ctx.out.print(table)
 
     if report.has_failures:
         raise typer.Exit(code=EXIT_FAILURE)

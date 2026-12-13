@@ -6,6 +6,7 @@ from urllib.parse import urlparse
 
 import typer
 
+from tracewise.cli.console import get_console_context
 from tracewise.config.loader import dump_config_yaml
 from tracewise.config.models import ProjectConfig, TargetConfig, TracewiseConfig
 from tracewise.config.workspace import resolve_config_path, resolve_workspace_dir
@@ -69,4 +70,9 @@ def init_command(
 
     ws_dir.mkdir(parents=True, exist_ok=True)
     cfg_path.write_text(dump_config_yaml(config), encoding="utf-8")
-    typer.echo(f"Initialized Tracewise configuration at {cfg_path}")
+    ctx = get_console_context()
+    if not ctx.quiet:
+        ctx.out.print(
+            f"[success][OK][/success] Initialized Tracewise configuration at "
+            f"[path]{cfg_path}[/path]"
+        )

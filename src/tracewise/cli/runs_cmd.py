@@ -5,7 +5,10 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from rich import box
+from rich.table import Table
 
+from tracewise.cli.console import emit_json, get_console_context
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.core.errors import EXIT_USAGE_OR_VALIDATION, StorageError
@@ -38,18 +41,33 @@ def list_runs_cmd(
     rows = RunRepository(ws_dir).list_runs(limit=limit)
 
     if json_output:
-        typer.echo(json.dumps(rows, indent=2))
+        emit_json(json.dumps(rows, indent=2))
         return
 
+    ctx = get_console_context()
+    if ctx.quiet:
+        return
     if not rows:
-        typer.echo("No recorded runs found.")
+        ctx.out.print("[muted]No recorded runs found.[/muted]")
         return
 
+    table = Table(box=box.SIMPLE_HEAD, show_edge=False, pad_edge=False)
+    table.add_column("Run ID", style="command", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Target", style="path")
+    table.add_column("Duration", justify="right", no_wrap=True)
+    table.add_column("Started", style="muted", no_wrap=True)
     for row in rows:
-        typer.echo(
-            f"{row['run_id']}\t[{row['status']}]\t{row['base_url']}\t"
-            f"({row['duration_ms']}ms, {row['started_at']})"
+        st = str(row["status"])
+        st_style = "success" if st == "passed" else "error"
+        table.add_row(
+            str(row["run_id"]),
+            f"[{st_style}][{st.upper()}][/{st_style}]",
+            str(row["base_url"]),
+            f"{row['duration_ms']}ms",
+            str(row["started_at"]),
         )
+    ctx.out.print(table)
 
 
 @runs_app.command("show")
@@ -68,14 +86,21 @@ def show_run_cmd(
     ws_dir = resolve_workspace_dir(workspace)
     summary = RunRepository(ws_dir).get_run(run_id)
     if json_output:
-        typer.echo(summary.model_dump_json(indent=2))
+        emit_json(summary.model_dump_json(indent=2))
         return
 
-    typer.echo(f"Run: {summary.run_id} ({summary.status.upper()})")
-    typer.echo(f"Target: {summary.base_url} | Duration: {summary.duration_ms}ms")
-    typer.echo(f"Scenarios: {len(summary.results)} | Findings: {len(summary.findings)}")
+    ctx = get_console_context()
+    if ctx.quiet:
+        return
+    st_style = "success" if summary.status == "passed" else "error"
+    ctx.out.print(
+        f"Run: [command]{summary.run_id}[/command] "
+        f"([{st_style}]{summary.status.upper()}[/{st_style}])"
+    )
+    ctx.out.print(f"Target: [path]{summary.base_url}[/path] | Duration: {summary.duration_ms}ms")
+    ctx.out.print(f"Scenarios: {len(summary.results)} | Findings: {len(summary.findings)}")
     for finding in summary.findings:
-        typer.echo(
+        ctx.out.print(
             f"  - [{finding.severity.upper()}/{finding.status}] {finding.id}: {finding.title}"
         )
 
@@ -95,12 +120,19 @@ def latest_run_cmd(
     ws_dir = resolve_workspace_dir(workspace)
     summary = RunRepository(ws_dir).get_latest_run()
     if json_output:
-        typer.echo(summary.model_dump_json(indent=2))
+        emit_json(summary.model_dump_json(indent=2))
         return
 
-    typer.echo(f"Run: {summary.run_id} ({summary.status.upper()})")
-    typer.echo(f"Target: {summary.base_url} | Duration: {summary.duration_ms}ms")
-    typer.echo(f"Scenarios: {len(summary.results)} | Findings: {len(summary.findings)}")
+    ctx = get_console_context()
+    if ctx.quiet:
+        return
+    st_style = "success" if summary.status == "passed" else "error"
+    ctx.out.print(
+        f"Run: [command]{summary.run_id}[/command] "
+        f"([{st_style}]{summary.status.upper()}[/{st_style}])"
+    )
+    ctx.out.print(f"Target: [path]{summary.base_url}[/path] | Duration: {summary.duration_ms}ms")
+    ctx.out.print(f"Scenarios: {len(summary.results)} | Findings: {len(summary.findings)}")
 
 
 @runs_app.command("prune")
@@ -131,4 +163,8 @@ def prune_runs_cmd(
         )
 
     deleted = RunRepository(ws_dir).prune_runs(keep=retention)
-    typer.echo(f"Pruned {len(deleted)} old run(s) (kept newest {retention}).")
+    ctx = get_console_context()
+    if not ctx.quiet:
+        ctx.out.print(
+            f"[success]Pruned {len(deleted)} old run(s)[/success] (kept newest {retention})."
+        )

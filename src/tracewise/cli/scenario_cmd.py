@@ -5,7 +5,10 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from rich import box
+from rich.table import Table
 
+from tracewise.cli.console import emit_json, get_console_context
 from tracewise.config.loader import load_config
 from tracewise.config.workspace import resolve_workspace_dir
 from tracewise.core.target_policy import TargetScope
@@ -66,10 +69,13 @@ def validate_cmd(
         max_actions=cfg.execution.max_actions_per_scenario,
         scope=scope,
     )
-    for file_path, scenario in loaded:
-        typer.echo(
-            f"[OK] {scenario.id} ({len(scenario.steps)} steps, risk={scenario.risk}) <- {file_path}"
-        )
+    ctx = get_console_context()
+    if not ctx.quiet:
+        for file_path, scenario in loaded:
+            ctx.out.print(
+                f"[success][OK][/success] [command]{scenario.id}[/command] "
+                f"({len(scenario.steps)} steps, risk={scenario.risk}) <- [path]{file_path}[/path]"
+            )
 
 
 @scenario_app.command("list")
@@ -113,12 +119,23 @@ def list_cmd(
             }
             for fp, sc in loaded
         ]
-        typer.echo(json.dumps(payload, indent=2))
+        emit_json(json.dumps(payload, indent=2))
         return
 
+    ctx = get_console_context()
+    if ctx.quiet:
+        return
+    table = Table(box=box.SIMPLE_HEAD, show_edge=False, pad_edge=False)
+    table.add_column("ID", style="command", no_wrap=True)
+    table.add_column("Risk", no_wrap=True)
+    table.add_column("Approval", no_wrap=True)
+    table.add_column("Steps", justify="right", no_wrap=True)
+    table.add_column("Name")
+    table.add_column("Path", style="path")
     for fp, sc in loaded:
         approval = "approval-required" if sc.requires_approval else "auto"
-        typer.echo(f"{sc.id}\t[{sc.risk}, {approval}, {len(sc.steps)} steps]\t{sc.name} ({fp})")
+        table.add_row(sc.id, sc.risk, approval, str(len(sc.steps)), sc.name, str(fp))
+    ctx.out.print(table)
 
 
 @scenario_app.command("show")
@@ -156,15 +173,18 @@ def show_cmd(
     )
 
     if json_output:
-        typer.echo(scenario.model_dump_json(indent=2))
+        emit_json(scenario.model_dump_json(indent=2))
         return
 
-    typer.echo(f"ID: {scenario.id}")
-    typer.echo(f"Name: {scenario.name}")
-    typer.echo(f"File: {file_path}")
-    typer.echo(f"Risk: {scenario.risk} (requires_approval={scenario.requires_approval})")
+    ctx = get_console_context()
+    if ctx.quiet:
+        return
+    ctx.out.print(f"ID: [command]{scenario.id}[/command]")
+    ctx.out.print(f"Name: {scenario.name}")
+    ctx.out.print(f"File: [path]{file_path}[/path]")
+    ctx.out.print(f"Risk: {scenario.risk} (requires_approval={scenario.requires_approval})")
     if scenario.goal:
-        typer.echo(f"Goal: {scenario.goal}")
-    typer.echo(f"Steps ({len(scenario.steps)}):")
+        ctx.out.print(f"Goal: {scenario.goal}")
+    ctx.out.print(f"Steps ({len(scenario.steps)}):")
     for idx, step in enumerate(scenario.steps, start=1):
-        typer.echo(f"  {idx}. {step.model_dump(exclude_none=True)}")
+        ctx.out.print(f"  {idx}. {step.model_dump(exclude_none=True)}")
