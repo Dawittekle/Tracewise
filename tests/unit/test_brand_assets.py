@@ -128,3 +128,31 @@ def test_brand_docs_links_and_wcag_contrast_invariants() -> None:
     # Verify forbidden light-surface text colors remain below 4.5:1
     assert _contrast_ratio("#B7F36B", "#F5F4EF") < 3.0
     assert _contrast_ratio("#A7B0B8", "#F5F4EF") < 3.0
+
+
+@pytest.mark.unit
+def test_packaged_reporting_assets_stay_synced_with_docs_brand() -> None:
+    pkg_assets = REPO_ROOT / "src" / "tracewise" / "reporting" / "assets"
+    pkg_fonts = pkg_assets / "fonts"
+    docs_fonts = BRAND_DIR / "fonts"
+
+    for svg_name in ("tracewise-mark.svg", "tracewise-mark-reversed.svg"):
+        assert (pkg_assets / svg_name).read_bytes() == (SVG_DIR / svg_name).read_bytes()
+
+    expected_font_files = (
+        "ibm-plex-sans-latin-400.woff2",
+        "ibm-plex-sans-latin-600.woff2",
+        "ibm-plex-mono-latin-400.woff2",
+        "ibm-plex-mono-latin-600.woff2",
+        "OFL-1.1.txt",
+        "NOTICES.md",
+    )
+    for fname in expected_font_files:
+        src_file = docs_fonts / fname
+        dst_file = pkg_fonts / fname
+        assert src_file.is_file(), f"Missing canonical font/notice file: {src_file}"
+        assert dst_file.is_file(), f"Missing packaged font/notice file: {dst_file}"
+        assert src_file.read_bytes() == dst_file.read_bytes()
+        if fname.endswith(".woff2"):
+            assert dst_file.read_bytes()[:4] == b"wOF2"
+    assert "SIL OPEN FONT LICENSE" in (pkg_fonts / "OFL-1.1.txt").read_text(encoding="utf-8")
