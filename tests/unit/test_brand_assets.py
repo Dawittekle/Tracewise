@@ -106,6 +106,25 @@ def test_brand_png_exports_have_exact_dimensions_and_rgba() -> None:
         w, h, depth, ctype = _read_png_ihdr(path)
         assert (w, h, depth, ctype) == (528, 128, 8, 6)
 
+    social = PNG_DIR / "tracewise-social-preview.png"
+    assert social.is_file(), f"Missing social preview PNG: {social}"
+    assert social.stat().st_size < 1_048_576
+    sw, sh, sdepth, sctype = _read_png_ihdr(social)
+    assert (sw, sh, sdepth) == (1280, 640, 8)
+    assert sctype in (2, 6)
+
+
+@pytest.mark.unit
+def test_readme_uses_raw_github_lockup_and_preserves_tagline() -> None:
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    expected_img = (
+        "![Tracewise](https://raw.githubusercontent.com/Dawittekle/Tracewise/main/"
+        "docs/brand/png/tracewise-lockup-horizontal.png)"
+    )
+    assert expected_img in readme
+    assert not readme.lstrip().startswith("# Tracewise")
+    assert "Find the bugs your test suite doesn't know to look for." in readme
+
 
 @pytest.mark.unit
 def test_brand_docs_links_and_wcag_contrast_invariants() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import struct
 import tempfile
@@ -15,9 +16,28 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BRAND_DIR = REPO_ROOT / "docs" / "brand"
 SVG_DIR = BRAND_DIR / "svg"
 PNG_DIR = BRAND_DIR / "png"
+FONT_DIR = BRAND_DIR / "fonts"
 SOURCE_PNG = BRAND_DIR / "source" / "full_size.png"
 
 MARK_SIZES: tuple[int, ...] = (16, 24, 32, 48, 64, 128, 256, 512)
+
+
+def _font_face_css() -> str:
+    """Return @font-face declarations backed by local IBM Plex WOFF2 files."""
+    rules: list[str] = []
+    for weight, fname in (
+        (400, "ibm-plex-sans-latin-400.woff2"),
+        (600, "ibm-plex-sans-latin-600.woff2"),
+    ):
+        fpath = FONT_DIR / fname
+        if fpath.is_file():
+            b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
+            rules.append(
+                "@font-face{font-family:'IBM Plex Sans';font-style:normal;"
+                f"font-weight:{weight};"
+                f"src:url('data:font/woff2;base64,{b64}') format('woff2');}}"
+            )
+    return "".join(rules)
 
 
 def _decode_rgba_alpha_mask(
@@ -96,6 +116,7 @@ def render_all(*, verify_iou: bool = False) -> float | None:
     mark_svg = SVG_DIR / "tracewise-mark.svg"
     lockup_svg = SVG_DIR / "tracewise-lockup-horizontal.svg"
     lockup_rev_svg = SVG_DIR / "tracewise-lockup-horizontal-reversed.svg"
+    font_css = _font_face_css()
 
     # Reuse one browser instance for speed across all raster exports.
     with sync_playwright() as pw:
@@ -106,9 +127,10 @@ def render_all(*, verify_iou: bool = False) -> float | None:
                 title = html.escape(svg_file.name)
                 doc = (
                     f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title>"
-                    "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;"
-                    f"width:{w}px;height:{h}px;}}"
-                    f"svg{{display:block;width:{w}px;height:{h}px;shape-rendering:geometricPrecision;}}"
+                    f"<style>{font_css}html,body{{margin:0;padding:0;background:transparent;"
+                    f"overflow:hidden;width:{w}px;height:{h}px;}}"
+                    f"svg{{display:block;width:{w}px;height:{h}px;"
+                    "shape-rendering:geometricPrecision;}"
                     f"</style></head><body>{svg_text}</body></html>"
                 )
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -126,6 +148,35 @@ def render_all(*, verify_iou: bool = False) -> float | None:
             _render_with_browser(
                 lockup_rev_svg, PNG_DIR / "tracewise-lockup-horizontal-reversed.png", 528, 128
             )
+
+            # Render 1280x640 GitHub social preview on solid Deep Ink (#11161B) canvas.
+            rev_lockup_text = lockup_rev_svg.read_text(encoding="utf-8")
+            social_doc = (
+                "<!doctype html><html><head><meta charset='utf-8'>"
+                f"<style>{font_css}html,body{{margin:0;padding:0;width:1280px;height:640px;"
+                "background:#11161B;color:#F5F4EF;display:flex;flex-direction:column;"
+                "align-items:center;justify-content:center;gap:28px;"
+                "font-family:'IBM Plex Sans',Inter,ui-sans-serif,system-ui,sans-serif;}"
+                ".lockup svg{display:block;width:660px;height:160px;}"
+                ".tagline{margin:0;font-size:32px;font-weight:400;color:#A7B0B8;"
+                "letter-spacing:-0.01em;text-align:center;max-width:960px;}"
+                "</style></head><body>"
+                f"<div class='lockup'>{rev_lockup_text}</div>"
+                "<p class='tagline'>Find the bugs your test suite doesn't know to look for.</p>"
+                "</body></html>"
+            )
+            social_page = browser.new_page(
+                viewport={"width": 1280, "height": 640}, device_scale_factor=1
+            )
+            try:
+                social_page.set_content(social_doc)
+                social_page.screenshot(
+                    path=str(PNG_DIR / "tracewise-social-preview.png"),
+                    type="png",
+                    omit_background=False,
+                )
+            finally:
+                social_page.close()
 
             if not verify_iou:
                 return None
