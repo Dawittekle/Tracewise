@@ -150,8 +150,35 @@ def render_all(*, verify_iou: bool = False) -> float | None:
                 lockup_rev_svg, PNG_DIR / "tracewise-lockup-horizontal-reversed.png", 528, 128
             )
 
-            # Render 1280x640 GitHub social preview on solid Deep Ink (#11161B) canvas.
+            # Render compact rounded-card README header PNG legible on both light & dark themes.
             rev_lockup_text = lockup_rev_svg.read_text(encoding="utf-8")
+            readme_doc = (
+                "<!doctype html><html><head><meta charset='utf-8'>"
+                f"<style>{font_css}html,body{{margin:0;padding:0;width:480px;height:120px;"
+                "background:transparent;display:flex;align-items:center;justify-content:center;}"
+                ".pill{width:476px;height:116px;background:#11161B;border:1px solid #36414B;"
+                "border-radius:12px;display:flex;align-items:center;justify-content:center;"
+                "padding:14px 28px;box-sizing:border-box;}"
+                ".pill svg{display:block;width:360px;height:88px;"
+                "shape-rendering:geometricPrecision;}"
+                "</style></head><body>"
+                f"<div class='pill'>{rev_lockup_text}</div>"
+                "</body></html>"
+            )
+            readme_page = browser.new_page(
+                viewport={"width": 480, "height": 120}, device_scale_factor=1
+            )
+            try:
+                readme_page.set_content(readme_doc)
+                readme_page.screenshot(
+                    path=str(PNG_DIR / "tracewise-readme-header.png"),
+                    type="png",
+                    omit_background=True,
+                )
+            finally:
+                readme_page.close()
+
+            # Render 1280x640 GitHub social preview on solid Deep Ink (#11161B) canvas.
             social_doc = (
                 "<!doctype html><html><head><meta charset='utf-8'>"
                 f"<style>{font_css}html,body{{margin:0;padding:0;width:1280px;height:640px;"

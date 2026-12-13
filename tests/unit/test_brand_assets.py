@@ -106,6 +106,11 @@ def test_brand_png_exports_have_exact_dimensions_and_rgba() -> None:
         w, h, depth, ctype = _read_png_ihdr(path)
         assert (w, h, depth, ctype) == (528, 128, 8, 6)
 
+    readme_header = PNG_DIR / "tracewise-readme-header.png"
+    assert readme_header.is_file(), f"Missing README header PNG: {readme_header}"
+    rw, rh, rdepth, rctype = _read_png_ihdr(readme_header)
+    assert (rw, rh, rdepth, rctype) == (480, 120, 8, 6)
+
     social = PNG_DIR / "tracewise-social-preview.png"
     assert social.is_file(), f"Missing social preview PNG: {social}"
     assert social.stat().st_size < 1_048_576
@@ -119,7 +124,7 @@ def test_readme_uses_raw_github_lockup_and_preserves_tagline() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     expected_img = (
         "![Tracewise](https://raw.githubusercontent.com/Dawittekle/Tracewise/main/"
-        "docs/brand/png/tracewise-lockup-horizontal.png)"
+        "docs/brand/png/tracewise-readme-header.png)"
     )
     assert expected_img in readme
     assert not readme.lstrip().startswith("# Tracewise")
