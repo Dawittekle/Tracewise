@@ -50,6 +50,12 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/tracewise"]
 
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "docs/brand/source/full_size.png",
+    "mydocs/**",
+]
+
 [tool.ruff]
 target-version = "py312"
 line-length = 100
