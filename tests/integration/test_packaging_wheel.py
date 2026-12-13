@@ -77,7 +77,7 @@ def test_wheel_and_sdist_contents_and_clean_install_report(tmp_path: Path) -> No
 
     py_bin = venv_dir / "bin" / "python"
     install_res = subprocess.run(
-        [uv_bin, "pip", "install", "--python", str(py_bin), "--offline", str(wheel_path)],
+        [uv_bin, "pip", "install", "--python", str(py_bin), str(wheel_path)],
         cwd=work_dir,
         capture_output=True,
         text=True,
