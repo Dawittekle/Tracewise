@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import Literal
 from urllib.parse import urljoin, urlparse
 
@@ -39,6 +40,7 @@ async def discover_application(
     max_navigations: int = 50,
     request_timeout_ms: int = 15_000,
     headless: bool = True,
+    on_progress: Callable[[str], None] | None = None,
 ) -> ApplicationModel:
     """Discover reachable same-origin routes in strict read-only mode."""
     start_ms = time.monotonic()
@@ -137,6 +139,10 @@ async def discover_application(
 
                         parsed_cur = urlparse(current_url)
                         cur_path = parsed_cur.path or "/"
+                        if on_progress is not None:
+                            on_progress(
+                                f"Discovering routes ({len(visited)}/{max_routes}): {cur_path}…"
+                            )
 
                         try:
                             response = await page.goto(

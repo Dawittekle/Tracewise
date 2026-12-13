@@ -60,6 +60,7 @@ async def execute_scenarios(
     include_screenshots: bool = True,
     include_traces: bool = True,
     runner_fn: ScenarioRunnerFn | None = None,
+    on_progress: Callable[[str], None] | None = None,
 ) -> RunSummary:
     """Execute validated scenarios with bounded concurrency and guaranteed cleanup."""
     if not scenarios:
@@ -82,13 +83,20 @@ async def execute_scenarios(
     cancelled = False
     execute_one = runner_fn or run_single_scenario
 
+    completed = 0
+
     async def _run_indexed(
         idx: int,
         scenario: Scenario,
         sem: asyncio.Semaphore,
         browser: Browser | None,
     ) -> None:
+        nonlocal completed
         async with sem:
+            if on_progress is not None:
+                on_progress(
+                    f"Executing scenario {idx + 1}/{len(scenarios)} ({scenario.id})…"
+                )
             res = await execute_one(
                 scenario,
                 base_url=base_url,
@@ -102,6 +110,9 @@ async def execute_scenarios(
                 browser=browser,
             )
             ordered_results[idx] = res
+            completed += 1
+            if on_progress is not None:
+                on_progress(f"Executed {completed}/{len(scenarios)} scenario(s)…")
 
     sem = asyncio.Semaphore(workers)
 
