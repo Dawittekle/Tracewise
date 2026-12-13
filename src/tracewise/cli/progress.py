@@ -29,9 +29,15 @@ class _TraceRenderable:
     """Renderable pairing a compact moving trace-node motif with a status label."""
 
     def __init__(self, message: str, *, unicode_enabled: bool) -> None:
-        self.message = message
+        self.unicode_enabled = unicode_enabled
+        self.message = self._normalize_message(message)
         self.frames = UNICODE_TRACE_FRAMES if unicode_enabled else ASCII_TRACE_FRAMES
         self.started_at = time.monotonic()
+
+    def _normalize_message(self, message: str) -> str:
+        if self.unicode_enabled:
+            return message
+        return message.replace("…", "...").encode("ascii", errors="replace").decode("ascii")
 
     def __rich__(self) -> Text:
         idx = int((time.monotonic() - self.started_at) * 6) % len(self.frames)
@@ -67,7 +73,7 @@ class TraceStatus:
 
     def update(self, message: str) -> None:
         """Update the displayed status label cleanly."""
-        self._renderable.message = message
+        self._renderable.message = self._renderable._normalize_message(message)
         if self._live is not None and self._live.is_started:
             self._live.refresh()
 
