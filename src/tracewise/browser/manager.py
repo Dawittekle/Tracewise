@@ -9,14 +9,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from playwright.async_api import Browser, Request, Route, async_playwright
+from playwright.async_api import Browser, async_playwright
 
 from tracewise.browser.actions import execute_step
 from tracewise.browser.listeners import ObservationCollector
-from tracewise.core.errors import TargetPolicyError
+from tracewise.browser.route_guard import install_policy_route_guard
 from tracewise.core.execution import ActionResult, ExecutionStatus, WorkerResult
 from tracewise.core.scenario import Scenario
-from tracewise.core.target_policy import TargetScope, validate_navigation_request
+from tracewise.core.target_policy import TargetScope
 
 if TYPE_CHECKING:
     from playwright.async_api import BrowserContext, Page
@@ -74,6 +74,9 @@ async def _execute_in_context(
             error_message = result.error_message
             break
 
+    with contextlib.suppress(Exception):
+        await page.wait_for_load_state("networkidle", timeout=500)
+
     return final_status, action_results, page, error_message
 
 
@@ -114,17 +117,13 @@ async def run_single_scenario(
         page: Page | None = None
 
         try:
-
-            async def _handle_route(route: Route, request: Request) -> None:
-                try:
-                    validate_navigation_request(request.url, scope)
-                except TargetPolicyError as exc:
-                    collector.record_policy_block(request.url, exc.message)
-                    await route.abort("blockedbyclient")
-                    return
-                await route.continue_()
-
-            await context.route("**/*", _handle_route)
+            await install_policy_route_guard(
+                context,
+                scope,
+                on_blocked=lambda blocked_url, reason, _redir: collector.record_policy_block(
+                    blocked_url, reason
+                ),
+            )
 
             if include_traces and trace_dir is not None:
                 trace_dir.mkdir(parents=True, exist_ok=True)

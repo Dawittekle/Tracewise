@@ -7,8 +7,9 @@ from collections import deque
 from typing import Literal
 from urllib.parse import urljoin, urlparse
 
-from playwright.async_api import Request, Response, Route, async_playwright
+from playwright.async_api import Response, async_playwright
 
+from tracewise.browser.route_guard import install_policy_route_guard
 from tracewise.core.application_model import (
     ApplicationModel,
     DiscoveryStats,
@@ -69,33 +70,23 @@ async def discover_application(
                 context = await browser.new_context(storage_state=None)
                 try:
 
-                    async def _handle_route(route: Route, request: Request) -> None:
-                        try:
-                            validate_navigation_request(request.url, scope)
-                        except TargetPolicyError as exc:
-                            category: Literal[
-                                "origin_blocked",
-                                "redirect_blocked",
-                                "scheme_rejected",
-                            ] = (
-                                "redirect_blocked"
-                                if request.redirected_from is not None
-                                else "origin_blocked"
+                    def _on_blocked(blocked_url: str, reason: str, is_redirect: bool) -> None:
+                        category: Literal[
+                            "origin_blocked",
+                            "redirect_blocked",
+                            "scheme_rejected",
+                        ] = "redirect_blocked" if is_redirect else "origin_blocked"
+                        if "Unsupported URL scheme" in reason:
+                            category = "scheme_rejected"
+                        warnings.append(
+                            DiscoveryWarning(
+                                url=blocked_url,
+                                reason=reason,
+                                category=category,
                             )
-                            if "Unsupported URL scheme" in exc.message:
-                                category = "scheme_rejected"
-                            warnings.append(
-                                DiscoveryWarning(
-                                    url=request.url,
-                                    reason=exc.message,
-                                    category=category,
-                                )
-                            )
-                            await route.abort("blockedbyclient")
-                            return
-                        await route.continue_()
+                        )
 
-                    await context.route("**/*", _handle_route)
+                    await install_policy_route_guard(context, scope, on_blocked=_on_blocked)
                     page = await context.new_page()
 
                     def _on_response(response: Response) -> None:
