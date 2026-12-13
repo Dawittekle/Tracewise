@@ -111,6 +111,11 @@ def test_brand_png_exports_have_exact_dimensions_and_rgba() -> None:
     rw, rh, rdepth, rctype = _read_png_ihdr(readme_header)
     assert (rw, rh, rdepth, rctype) == (480, 120, 8, 6)
 
+    readme_hero = PNG_DIR / "tracewise-readme-hero.gif"
+    assert readme_hero.is_file(), f"Missing README hero GIF: {readme_hero}"
+    assert readme_hero.read_bytes()[:6] in (b"GIF87a", b"GIF89a")
+    assert readme_hero.stat().st_size < 512_000
+
     social = PNG_DIR / "tracewise-social-preview.png"
     assert social.is_file(), f"Missing social preview PNG: {social}"
     assert social.stat().st_size < 1_048_576
@@ -123,11 +128,12 @@ def test_brand_png_exports_have_exact_dimensions_and_rgba() -> None:
 def test_readme_uses_raw_github_lockup_and_preserves_tagline() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     expected_img = (
-        "![Tracewise](https://raw.githubusercontent.com/Dawittekle/Tracewise/main/"
-        "docs/brand/png/tracewise-readme-header.png)"
+        "https://raw.githubusercontent.com/Dawittekle/Tracewise/main/"
+        "docs/brand/png/tracewise-readme-hero.gif"
     )
     assert expected_img in readme
     assert not readme.lstrip().startswith("# Tracewise")
+    assert "Development Approach: Deterministic Core First" not in readme
     assert "Find the bugs your test suite doesn't know to look for." in readme
 
 
