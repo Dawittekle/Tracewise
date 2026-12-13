@@ -261,6 +261,7 @@ Documentation is part of the product. When changing behavior, update the relevan
 - Keep architectural explanations under `architecture/`.
 - Keep stable data contracts under `specifications/`.
 - Keep practical instructions under `guides/`.
+- Keep public brand assets and identity guidelines under `brand/` ([Brand Asset Library](brand/README.md), [Brand Guide](brand/BRAND_GUIDE.md)). Do not modify brand colors, logo geometry, or typography without maintainer approval, and never store private notes in `docs/brand/`.
 - Record important technical decisions under `decisions/`.
 - Keep this contribution guide as the single canonical file at `docs/CONTRIBUTING.md`.
 

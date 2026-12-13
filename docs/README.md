@@ -7,6 +7,7 @@ Welcome to the Tracewise documentation. Tracewise is an open-source, local-first
 - **[Project Guide](PROJECT_GUIDE.md)** — Full product vision, core principles, technical architecture, safety requirements, and quality standards.
 - **[Contributing Guide](CONTRIBUTING.md)** — Single canonical guide for setting up a development environment, coding standards, testing expectations, and pull requests.
 - **[Public Roadmap](roadmap.md)** — Milestone roadmap covering the M0–M8 deterministic foundation and post-M8 AI capabilities.
+- **[Brand Asset Library](brand/README.md)** — Canonical logos, color tokens, and usage rules ([Brand Guide](brand/BRAND_GUIDE.md)).
 - **[Architecture Decision Records](decisions/README.md)** — Recorded engineering and governance decisions (starting with [ADR-0001](decisions/ADR-0001-pre-llm-foundation-and-tech-stack.md)).
 
 ## Architecture, Specifications, and Guides
