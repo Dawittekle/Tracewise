@@ -5,31 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline';"
+    content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline';"
   />
   <title>Tracewise Report - {{ run.run_id }}</title>
   <style>
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("data:font/woff2;base64,{{ font_sans_400_b64 }}") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("data:font/woff2;base64,{{ font_sans_600_b64 }}") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("data:font/woff2;base64,{{ font_mono_400_b64 }}") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("data:font/woff2;base64,{{ font_mono_600_b64 }}") format("woff2");
+    }
+
     :root {
       color-scheme: light dark;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --pass: #15803d;
-      --fail: #b91c1c;
-      --warn: #b45309;
-      --info: #1d4ed8;
+      --bg: #F5F4EF;
+      --card: #FFFFFF;
+      --text: #11161B;
+      --muted: #59636D;
+      --border: #A7B0B8;
+      --hairline: #D4D8DC;
+      --header-bg: #11161B;
+      --header-text: #F5F4EF;
+      --header-muted: #A7B0B8;
+      --accent: #B7F36B;
+      --code-bg: #ECEAE3;
+      --focus-ring: #1E40AF;
+
+      --pass-fg: #166534;
+      --pass-bg: #ECFDF5;
+      --fail-fg: #991B1B;
+      --fail-bg: #FEF2F2;
+      --warn-fg: #92400E;
+      --warn-bg: #FFFBEB;
+      --info-fg: #1E40AF;
+      --info-bg: #EFF6FF;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11161B;
+        --card: #20272D;
+        --text: #F5F4EF;
+        --muted: #A7B0B8;
+        --border: #49545E;
+        --hairline: #2F3840;
+        --header-bg: #20272D;
+        --header-text: #F5F4EF;
+        --header-muted: #A7B0B8;
+        --code-bg: #161C22;
+        --focus-ring: #B7F36B;
+
+        --pass-fg: #B7F36B;
+        --pass-bg: #18251E;
+        --fail-fg: #FCA5A5;
+        --fail-bg: #311B1D;
+        --warn-fg: #FCD34D;
+        --warn-bg: #2F2615;
+        --info-fg: #93C5FD;
+        --info-bg: #1A2838;
+      }
+    }
+
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       margin: 0;
-      padding: 2rem;
+      padding: 2rem 1.5rem 3rem;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
     .container { max-width: 1040px; margin: 0 auto; }
+
+    .report-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
+    .brand-mark svg { display: block; width: 100%; height: 100%; }
+    .mark-light { display: none; }
+    .mark-dark { display: block; }
+    .brand-title { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.015em; }
+    .brand-sub { margin: 0; font-size: 0.85rem; color: var(--header-muted); }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+      color: var(--header-muted);
+      border-top: 1px solid rgba(167, 176, 184, 0.25);
+      padding-top: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .header-meta strong { color: var(--header-text); font-weight: 600; }
+    .header-meta code {
+      background: rgba(245, 244, 239, 0.1);
+      color: var(--header-text);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    .metric-cell {
+      background: rgba(245, 244, 239, 0.06);
+      border: 1px solid rgba(167, 176, 184, 0.25);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+    }
+    .metric-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--header-muted); }
+    .metric-value { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 600; color: var(--header-text); }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -37,84 +165,195 @@
       padding: 1.25rem;
       margin-bottom: 1.25rem;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
+    h3 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; }
+    .muted { color: var(--muted); }
+
+    .finding-card {
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      background: var(--card);
+    }
+    .finding-card:last-child { margin-bottom: 0; }
+
     .badge {
       display: inline-block;
       padding: 0.15rem 0.5rem;
       border-radius: 4px;
-      font-size: 0.8rem;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
       font-weight: 600;
-      border: 1px solid var(--border);
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--text);
     }
-    .sev-critical, .sev-high, .status-failed, .status-error { color: var(--fail); }
-    .sev-medium, .status-suspected { color: var(--warn); }
-    .sev-low, .sev-informational { color: var(--info); }
-    .status-passed, .status-confirmed { color: var(--pass); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid var(--border); }
-    code { background: rgba(148, 163, 184, 0.15); padding: 0.1rem 0.3rem; border-radius: 3px; }
-    .notice { border-left: 4px solid var(--warn); }
+    .header-status-badge {
+      border-color: var(--accent);
+      background: #11161B;
+      color: var(--accent);
+    }
+    .sev-critical, .sev-high, .status-failed, .status-error, .status-timed_out {
+      color: var(--fail-fg);
+      background: var(--fail-bg);
+      border-color: var(--fail-fg);
+    }
+    .sev-medium, .status-suspected, .status-cancelled {
+      color: var(--warn-fg);
+      background: var(--warn-bg);
+      border-color: var(--warn-fg);
+    }
+    .sev-low, .sev-informational, .status-recommendation {
+      color: var(--info-fg);
+      background: var(--info-bg);
+      border-color: var(--info-fg);
+    }
+    .status-passed, .status-confirmed {
+      color: var(--pass-fg);
+      background: var(--pass-bg);
+      border-color: var(--pass-fg);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+
+    code {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 3px;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--info-fg); overflow-wrap: anywhere; }
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .notice { border-left: 4px solid var(--warn-fg); }
+    .footer-note {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1rem 0.75rem 2rem; }
+      .report-header, .card { padding: 1rem; }
+    }
+
+    @media print {
+      body { background: #FFFFFF; color: #11161B; padding: 0; }
+      .report-header {
+        background: #FFFFFF;
+        color: #11161B;
+        border: 1px solid #A7B0B8;
+        border-bottom: 2px solid #11161B;
+      }
+      .mark-light { display: block; }
+      .mark-dark { display: none; }
+      .brand-sub, .header-meta, .metric-label { color: #59636D; }
+      .header-meta strong, .metric-value { color: #11161B; }
+      .header-meta code, .metric-cell { background: #F5F4EF; border-color: #A7B0B8; color: #11161B; }
+      .header-status-badge { background: #FFFFFF; color: #11161B; border-color: #11161B; }
+      .card, .finding-card { background: #FFFFFF; border-color: #A7B0B8; break-inside: avoid; }
+      .badge { background: #FFFFFF; color: #11161B; border-color: #59636D; }
+      a { color: #11161B; text-decoration: underline; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1>Tracewise Run Report</h1>
-      <p>
-        <strong>Run ID:</strong> <code>{{ run.run_id }}</code> |
-        <strong>Target:</strong> <code>{{ run.base_url }}</code> |
-        <strong>Status:</strong> <span class="badge status-{{ run.status }}">{{ run.status.upper() }}</span>
-      </p>
-      <div class="grid">
-        <div><strong>Scenarios:</strong> {{ passed_count }} / {{ total_scenarios }} passed</div>
-        <div><strong>Findings:</strong> {{ run.findings | length }}</div>
-        <div><strong>Duration:</strong> {{ run.duration_ms }} ms</div>
-        <div><strong>Workers:</strong> {{ run.workers_used }}</div>
+    <header class="report-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <span class="brand-mark mark-dark" aria-hidden="true">{{ brand_mark_reversed_svg }}</span>
+          <span class="brand-mark mark-light" aria-hidden="true">{{ brand_mark_svg }}</span>
+          <div>
+            <h1 class="brand-title">Tracewise Run Report</h1>
+            <p class="brand-sub">Find the bugs your test suite doesn't know to look for.</p>
+          </div>
+        </div>
+        <span class="badge header-status-badge">Outcome: {{ run.status | replace("_", " ") | title }}</span>
       </div>
-    </div>
+
+      <div class="header-meta">
+        <span><strong>Run ID:</strong> <code>{{ run.run_id }}</code></span>
+        <span><strong>Target:</strong> <code>{{ run.base_url }}</code></span>
+        <span><strong>Started:</strong> <code>{{ run.started_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}</code></span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-label">Scenarios</div>
+          <div class="metric-value">{{ passed_count }} / {{ total_scenarios }} passed</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Findings</div>
+          <div class="metric-value">{{ run.findings | length }}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Duration</div>
+          <div class="metric-value">{{ run.duration_ms }} ms</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Workers</div>
+          <div class="metric-value">{{ run.workers_used }}</div>
+        </div>
+      </div>
+    </header>
 
     {% if bundle.has_visual_artifacts %}
-    <div class="card notice">
+    <section class="card notice" aria-label="Privacy Notice">
       <strong>Privacy Notice:</strong> {{ bundle.privacy_notice }}
-    </div>
+    </section>
     {% endif %}
 
-    <div class="card">
+    <section class="card">
       <h2>Scenarios</h2>
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Name</th><th>Status</th><th>Duration</th></tr>
-        </thead>
-        <tbody>
-          {% for res in run.results %}
-          <tr>
-            <td><code>{{ res.scenario_id }}</code></td>
-            <td>{{ res.scenario_name }}</td>
-            <td><span class="badge status-{{ res.status }}">{{ res.status }}</span></td>
-            <td>{{ res.duration_ms }} ms</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Status</th><th>Duration</th></tr>
+          </thead>
+          <tbody>
+            {% for res in run.results %}
+            <tr>
+              <td><code>{{ res.scenario_id }}</code></td>
+              <td>{{ res.scenario_name }}</td>
+              <td><span class="badge status-{{ res.status }}">{{ res.status | replace("_", " ") | title }}</span></td>
+              <td><code>{{ res.duration_ms }} ms</code></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
       <h2>Findings ({{ run.findings | length }})</h2>
       {% if not run.findings %}
-        <p>No findings were detected in this run.</p>
+        <p class="muted">No findings were detected in this run.</p>
       {% else %}
         {% for f in run.findings %}
-        <div class="card">
+        <article class="finding-card">
           <h3>{{ f.id }}: {{ f.title }}</h3>
           <p>
-            <span class="badge sev-{{ f.severity }}">{{ f.severity.upper() }}</span>
-            <span class="badge status-{{ f.status }}">{{ f.status }}</span>
-            <span class="badge">confidence: {{ f.confidence }}</span>
-            <span class="badge">occurrences: {{ f.occurrence_count }}</span>
+            <span class="badge sev-{{ f.severity }}">Severity: {{ f.severity | title }}</span>
+            <span class="badge status-{{ f.status }}">Status: {{ f.status | title }}</span>
+            <span class="badge">Confidence: {{ f.confidence | title }}</span>
+            <span class="badge">Occurrences: {{ f.occurrence_count }}</span>
           </p>
           <p><strong>Route:</strong> <code>{{ f.route }}</code></p>
           <p>{{ f.description }}</p>
@@ -129,50 +368,57 @@
           </details>
           {% endif %}
           {% if f.suggested_next_action %}
-          <p><strong>Next action:</strong> {{ f.suggested_next_action }}</p>
+          <p><strong>Suggested next action:</strong> {{ f.suggested_next_action }}</p>
           {% endif %}
-        </div>
+        </article>
         {% endfor %}
       {% endif %}
-    </div>
+    </section>
 
     {% if run.evidence_artifacts %}
-    <div class="card">
+    <section class="card">
       <h2>Evidence Artifacts</h2>
       <ul>
         {% for art in run.evidence_artifacts %}
         <li>
           <code>{{ art.id }}</code> ({{ art.kind }}) —
           <a href="{{ art.relative_path }}">{{ art.relative_path }}</a>
-          ({{ art.byte_size }} bytes, sha256 <code>{{ art.sha256[:12] }}...</code>)
+          <span class="muted">({{ art.byte_size }} bytes, sha256 <code>{{ art.sha256[:12] }}...</code>)</span>
         </li>
         {% endfor %}
       </ul>
-    </div>
+    </section>
     {% endif %}
 
     {% if bundle.performance_runs %}
-    <div class="card">
+    <section class="card">
       <h2>API Performance Runs (Grafana k6)</h2>
       {% for perf in bundle.performance_runs %}
-      <div class="card">
+      <article class="finding-card">
         <h3>{{ perf.profile_id }} — <code>{{ perf.target_origin }}</code></h3>
         <p>
           <strong>Workload:</strong> {{ perf.vus }} VUs / {{ perf.duration_seconds }}s |
           <strong>Requests:</strong> {{ perf.total_requests }} ({{ "%.1f"|format(perf.rps) }} req/s) |
           <strong>p95:</strong> {{ "%.1f"|format(perf.latency_p95_ms) }} ms |
-          <strong>Thresholds Passed:</strong> {{ perf.thresholds_passed }}
+          <strong>Thresholds:</strong>
+          <span class="badge {% if perf.thresholds_passed %}status-passed{% else %}status-failed{% endif %}">
+            {{ "Passed" if perf.thresholds_passed else "Failed" }}
+          </span>
         </p>
-        <p>
+        <p class="muted">
           <small>
             Generator: {{ perf.generator.runtime_mode }} ({{ perf.generator.cpu_count }} CPUs).
             {{ perf.generator.disclaimer }}
           </small>
         </p>
-      </div>
+      </article>
       {% endfor %}
-    </div>
+    </section>
     {% endif %}
+
+    <footer class="footer-note">
+      Generated offline by Tracewise · Typography: IBM Plex Sans &amp; IBM Plex Mono (SIL Open Font License 1.1).
+    </footer>
   </div>
 </body>
 </html>
