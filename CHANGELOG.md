@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Brand Asset Library (`docs/brand/`):** Canonical SVG symbol/lockup variants, standard transparent PNG exports (`16..512` px + `1280×640` GitHub social preview), `BRAND_GUIDE.md`, and bundled IBM Plex WOFF2 fonts with SIL Open Font License 1.1 notices.
+- **CLI Presentation & Progress:** Direct `rich` theme/console layer (`--no-color`, `NO_COLOR`, `TERM=dumb`/`unknown`, TTY detection), trace-inspired live status indicator for long-running commands, and strict `--json` stdout purity.
+- **Offline HTML Report Identity:** Warm Paper (`#F5F4EF`) and Deep Ink (`#11161B`) light, dark, and print stylesheets with embedded SVG mark and offline IBM Plex WOFF2 typography.
+- **Packaging:** Excluded `docs/brand/source/full_size.png` and `mydocs/**` from source distributions while bundling runtime reporting assets cleanly in wheels.
+
 ## [0.1.0a1] - 2026-12-13
 
 ### Added
