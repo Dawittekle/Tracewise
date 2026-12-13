@@ -23,7 +23,7 @@
 ### `png/` — Standard Transparent Raster Exports
 Generated deterministically from `svg/` using `uv run python scripts/render_brand_assets.py --verify-iou`:
 - Standalone mark exports: `tracewise-mark-{16,24,32,48,64,128,256,512}.png` (transparent RGBA).
-- Horizontal lockup exports: `tracewise-lockup-horizontal.png`, `tracewise-lockup-horizontal-reversed.png` (`528×128` transparent RGBA), and `tracewise-readme-header.png` (`480×120` Deep Ink card legible on both light and dark themes, referenced in `README.md`).
+- Horizontal lockup & hero exports: `tracewise-lockup-horizontal.png`, `tracewise-lockup-horizontal-reversed.png` (`528×128` transparent RGBA), `tracewise-readme-header.png` (`480×120` Deep Ink card), and `tracewise-readme-hero.gif` (`1000×280` animated hero banner referenced in `README.md`).
 - GitHub social preview: [`png/tracewise-social-preview.png`](png/tracewise-social-preview.png) (`1280×640`, solid `#11161B` background, `< 1 MB`). Upload in GitHub **Settings → General → Social preview**.
 
 ### `fonts/` — Bundled Offline Report Typography
