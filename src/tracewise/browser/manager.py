@@ -17,6 +17,7 @@ from tracewise.browser.route_guard import install_policy_route_guard
 from tracewise.core.execution import ActionResult, ExecutionStatus, WorkerResult
 from tracewise.core.scenario import Scenario
 from tracewise.core.target_policy import TargetScope
+from tracewise.credentials.subprocess_env import build_sanitized_subprocess_env
 
 if TYPE_CHECKING:
     from playwright.async_api import BrowserContext, Page
@@ -192,7 +193,10 @@ async def run_single_scenario(
         await _run_with_browser(browser)
     else:
         async with async_playwright() as pw:
-            owned_browser = await pw.chromium.launch(headless=headless)
+            owned_browser = await pw.chromium.launch(
+                headless=headless,
+                env=dict[str, str | float | bool](build_sanitized_subprocess_env()),
+            )
             try:
                 await _run_with_browser(owned_browser)
             finally:

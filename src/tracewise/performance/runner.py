@@ -15,6 +15,7 @@ import typer
 from tracewise.core.errors import EXIT_USAGE_OR_VALIDATION, PerformanceError
 from tracewise.core.performance import LoadProfile, LoadRunMetrics
 from tracewise.core.target_policy import TargetScope
+from tracewise.credentials.subprocess_env import build_sanitized_subprocess_env
 from tracewise.performance.parser import build_generator_environment, parse_k6_summary
 from tracewise.performance.preview import format_dry_run_preview
 from tracewise.performance.script_generator import generate_k6_script
@@ -75,6 +76,7 @@ def _detect_k6_version(k6_exe: str) -> str | None:
             capture_output=True,
             text=True,
             timeout=5,
+            env=build_sanitized_subprocess_env(),
         )
         if res.returncode == 0:
             return res.stdout.strip().splitlines()[0]
@@ -118,6 +120,7 @@ def run_k6_profile(
             capture_output=True,
             text=True,
             timeout=timeout_sec,
+            env=build_sanitized_subprocess_env(),
         )
     except subprocess.TimeoutExpired as exc:
         raise PerformanceError(

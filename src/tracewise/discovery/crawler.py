@@ -25,6 +25,7 @@ from tracewise.core.target_policy import (
     normalize_url,
     validate_navigation_request,
 )
+from tracewise.credentials.subprocess_env import build_sanitized_subprocess_env
 from tracewise.discovery.inspector import inspect_page
 
 
@@ -67,7 +68,10 @@ async def discover_application(
 
     try:
         async with async_playwright() as pw:
-            browser = await pw.chromium.launch(headless=headless)
+            browser = await pw.chromium.launch(
+                headless=headless,
+                env=dict[str, str | float | bool](build_sanitized_subprocess_env()),
+            )
             try:
                 context = await browser.new_context(storage_state=None)
                 try:

@@ -19,6 +19,7 @@ from tracewise.core.errors import ValidationError
 from tracewise.core.execution import RunSummary, WorkerResult
 from tracewise.core.scenario import Scenario
 from tracewise.core.target_policy import TargetScope
+from tracewise.credentials.subprocess_env import build_sanitized_subprocess_env
 from tracewise.evidence.store import collect_run_evidence
 
 ScenarioRunnerFn = Callable[..., Awaitable[WorkerResult]]
@@ -133,7 +134,10 @@ async def execute_scenarios(
         await _orchestrate(None)
     else:
         async with async_playwright() as pw:
-            browser = await pw.chromium.launch(headless=headless)
+            browser = await pw.chromium.launch(
+                headless=headless,
+                env=dict[str, str | float | bool](build_sanitized_subprocess_env()),
+            )
             try:
                 await _orchestrate(browser)
             finally:
