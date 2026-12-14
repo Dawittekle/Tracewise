@@ -81,3 +81,31 @@ class PerformanceError(TracewiseError):
 
     default_code = "performance_error"
     default_exit_code = EXIT_FAILURE
+
+
+class CredentialError(TracewiseError):
+    """Raised when BYOK credential resolution, storage, or backend policy fails."""
+
+    default_code = "credential_error"
+    default_exit_code = EXIT_USAGE_OR_VALIDATION
+
+
+class ProviderError(TracewiseError):
+    """Raised when an external LLM provider request fails."""
+
+    default_code = "provider_error"
+    default_exit_code = EXIT_FAILURE
+
+
+class BudgetError(TracewiseError):
+    """Raised when an AI request exceeds configured token or USD cost budgets."""
+
+    default_code = "budget_error"
+    default_exit_code = EXIT_USAGE_OR_VALIDATION
+
+
+class ConsentRequiredError(TracewiseError):
+    """Raised when explicit user consent is missing for outbound AI data sharing."""
+
+    default_code = "consent_required"
+    default_exit_code = EXIT_USAGE_OR_VALIDATION
