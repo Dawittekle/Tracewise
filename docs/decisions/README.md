@@ -32,3 +32,4 @@ What trade-offs, invariants, or follow-up requirements follow from this decision
 ## Index
 
 - [ADR-0001: Pre-LLM Deterministic Foundation, MIT License, and Core Stack](ADR-0001-pre-llm-foundation-and-tech-stack.md)
+- [ADR-0002: Post-M8 AI Architecture, BYOK Security, and Provider Strategy](ADR-0002-post-m8-ai-architecture-and-security.md)
