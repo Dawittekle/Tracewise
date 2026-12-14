@@ -67,15 +67,29 @@ def _parse_int(raw: str, env_name: str) -> int:
         ) from exc
 
 
+FORBIDDEN_SECRET_SUFFIXES = (
+    "_api_key",
+    "_apikey",
+    "_secret",
+    "_token",
+    "_password",
+    "_passwd",
+)
+
+
 def _scan_forbidden_keys(data: Any, prefix: str = "") -> None:
     if isinstance(data, dict):
         for key, value in data.items():
             key_str = str(key)
+            lowered = key_str.lower()
             full_key = f"{prefix}.{key_str}" if prefix else key_str
-            if key_str.lower() in FORBIDDEN_SECRET_KEYS:
+            if lowered in FORBIDDEN_SECRET_KEYS or lowered.endswith(FORBIDDEN_SECRET_SUFFIXES):
                 raise ConfigError(
                     f"Forbidden secret-like key '{full_key}' found in config.yaml.",
-                    hint="Secrets do not belong in configuration files; use environment variables.",
+                    hint=(
+                        "Secrets do not belong in configuration files; "
+                        "use environment variables or OS keyring."
+                    ),
                 )
             _scan_forbidden_keys(value, full_key)
     elif isinstance(data, list):

@@ -41,6 +41,9 @@ SENSITIVE_QUERY_PARAMS = frozenset(
 
 _BEARER_RE = re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
 _JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{4,}\b")
+_PROVIDER_KEY_RE = re.compile(
+    r"\b(?:sk-ant-[A-Za-z0-9_-]{12,}|sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,})\b"
+)
 _KV_SECRET_RE = re.compile(
     r"(?i)\b(password|passwd|secret|api[_-]?key|token|access_token|authorization|cookie)"
     r"(\s*[:=]\s*)([^\s,;\"']+)"
@@ -74,8 +77,9 @@ def redact_url(
 
 
 def redact_text(text: str) -> str:
-    """Redact bearer tokens, JWTs, and common secret key-value pairs in text."""
+    """Redact bearer tokens, JWTs, provider API keys, and common secret key-value pairs."""
     out = _BEARER_RE.sub(f"Bearer {REDACTED}", text)
     out = _JWT_RE.sub(REDACTED, out)
+    out = _PROVIDER_KEY_RE.sub(REDACTED, out)
     out = _KV_SECRET_RE.sub(rf"\1\2{REDACTED}", out)
     return out

@@ -100,6 +100,20 @@ class ReportConfig(BaseModel):
     retention_runs: int = Field(default=20, ge=1, le=200)
 
 
+class AIConfig(BaseModel):
+    """Bounded optional BYOK AI scenario planning settings (no secrets allowed)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    default_provider: Literal["openai", "anthropic", "gemini"] | None = None
+    default_model: str | None = Field(default=None, max_length=128)
+    max_input_tokens_per_request: int = Field(default=32_000, ge=1_000, le=128_000)
+    max_output_tokens_per_request: int = Field(default=4_096, ge=256, le=16_384)
+    max_requests_per_plan: int = Field(default=1, ge=1, le=5)
+    max_estimated_usd_per_plan: float = Field(default=0.50, ge=0.01, le=5.00)
+    retention_plans: int = Field(default=20, ge=1, le=200)
+
+
 class TracewiseConfig(BaseModel):
     """Root versioned Tracewise configuration."""
 
@@ -112,3 +126,4 @@ class TracewiseConfig(BaseModel):
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     performance: PerformanceConfig = Field(default_factory=PerformanceConfig)
     report: ReportConfig = Field(default_factory=ReportConfig)
+    ai: AIConfig = Field(default_factory=AIConfig)
