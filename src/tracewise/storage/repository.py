@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from tracewise.core.ai import CandidatePlan, LLMUsageRecord
 from tracewise.core.application_model import ApplicationModel
 from tracewise.core.errors import StorageError
 from tracewise.core.execution import RunSummary
@@ -459,5 +460,152 @@ class RunRepository:
                 (limit,),
             ).fetchall()
             return [LoadRunMetrics.model_validate_json(r["metrics_json"]) for r in rows]
+        finally:
+            conn.close()
+
+    def get_latest_application_model(self) -> ApplicationModel | None:
+        """Return the most recently persisted ApplicationModel, or None if absent."""
+        if not self.db_path.exists():
+            return None
+        conn = self._connect()
+        try:
+            row = conn.execute(
+                "SELECT model_json FROM applications ORDER BY generated_at DESC LIMIT 1;"
+            ).fetchone()
+            if row is None:
+                return None
+            return ApplicationModel.model_validate_json(row["model_json"])
+        finally:
+            conn.close()
+
+    def save_llm_request(self, record: LLMUsageRecord) -> None:
+        """Persist a normalized LLMUsageRecord into llm_requests (no prompts/secrets)."""
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO llm_requests (
+                        request_id, plan_id, provider_request_id, started_at, duration_ms,
+                        task_type, provider, model_id, status, attempt_count, error_code,
+                        input_tokens, cached_input_tokens, cache_write_tokens, output_tokens,
+                        reasoning_tokens, tool_tokens, provider_total_tokens,
+                        estimated_cost_usd, currency, pricing_catalog_version,
+                        pricing_effective_date, cost_status, prompt_template_version,
+                        payload_sha256, plan_schema_version, record_json
+                    ) VALUES (
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    );
+                    """,
+                    (
+                        record.request_id,
+                        record.plan_id,
+                        record.provider_request_id,
+                        record.started_at.isoformat(),
+                        record.duration_ms,
+                        record.task_type,
+                        record.provider,
+                        record.model_id,
+                        record.status,
+                        record.attempt_count,
+                        record.error_code,
+                        record.input_tokens,
+                        record.cached_input_tokens,
+                        record.cache_write_tokens,
+                        record.output_tokens,
+                        record.reasoning_tokens,
+                        record.tool_tokens,
+                        record.provider_total_tokens,
+                        record.estimated_cost_usd,
+                        record.currency,
+                        record.pricing_catalog_version,
+                        record.pricing_effective_date,
+                        record.cost_status,
+                        record.prompt_template_version,
+                        record.payload_sha256,
+                        record.plan_schema_version,
+                        record.model_dump_json(),
+                    ),
+                )
+        finally:
+            conn.close()
+
+    def list_llm_requests(
+        self,
+        *,
+        provider: str | None = None,
+        since_iso: str | None = None,
+        limit: int = 100,
+    ) -> list[LLMUsageRecord]:
+        """List persisted LLMUsageRecord rows ordered newest-first."""
+        if not self.db_path.exists():
+            return []
+        clauses: list[str] = []
+        params: list[Any] = []
+        if provider is not None:
+            clauses.append("provider = ?")
+            params.append(provider)
+        if since_iso is not None:
+            clauses.append("started_at >= ?")
+            params.append(since_iso)
+        where_sql = f"WHERE {' AND '.join(clauses)} " if clauses else ""
+        params.append(limit)
+
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                f"SELECT record_json FROM llm_requests {where_sql}"
+                "ORDER BY started_at DESC LIMIT ?;",
+                params,
+            ).fetchall()
+            return [LLMUsageRecord.model_validate_json(r["record_json"]) for r in rows]
+        finally:
+            conn.close()
+
+    def save_ai_plan_index(self, plan: CandidatePlan, *, plan_rel_path: str) -> None:
+        """Index a persisted CandidatePlan metadata row in ai_plans."""
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO ai_plans (
+                        plan_id, created_at, provider, model_id, base_origin,
+                        app_model_sha256, scenario_count, rejected_count, plan_rel_path
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    """,
+                    (
+                        plan.plan_id,
+                        plan.created_at.isoformat(),
+                        plan.provider,
+                        plan.model_id,
+                        plan.base_origin,
+                        plan.app_model_sha256,
+                        len(plan.scenarios),
+                        len(plan.rejected_scenarios),
+                        plan_rel_path,
+                    ),
+                )
+        finally:
+            conn.close()
+
+    def list_ai_plans(self, *, limit: int = 20) -> list[dict[str, Any]]:
+        """List indexed AI candidate plans ordered newest-first."""
+        if not self.db_path.exists():
+            return []
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT plan_id, created_at, provider, model_id, base_origin,
+                       app_model_sha256, scenario_count, rejected_count, plan_rel_path
+                FROM ai_plans
+                ORDER BY created_at DESC
+                LIMIT ?;
+                """,
+                (limit,),
+            ).fetchall()
+            return [dict(r) for r in rows]
         finally:
             conn.close()
