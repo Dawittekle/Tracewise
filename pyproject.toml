@@ -36,6 +36,15 @@ Homepage = "https://github.com/Dawittekle/Tracewise"
 Repository = "https://github.com/Dawittekle/Tracewise"
 Issues = "https://github.com/Dawittekle/Tracewise/issues"
 
+[project.optional-dependencies]
+ai-keyring = ["keyring>=25.5,<27"]
+ai-openai = ["openai>=1.60,<4"]
+ai-anthropic = ["anthropic>=0.45,<3"]
+ai-gemini = ["google-genai>=1.5,<5"]
+ai = [
+    "tracewise[ai-keyring,ai-openai,ai-anthropic,ai-gemini]",
+]
+
 [project.scripts]
 tracewise = "tracewise.cli.app:main"
 
@@ -83,6 +92,7 @@ markers = [
     "docker: Tests requiring Docker Engine / Compose",
     "performance: Tests requiring Grafana k6",
     "security: Target safety, redaction, escaping, and boundary tests",
+    "live_llm: Opt-in live LLM provider tests (excluded from standard CI)",
 ]
 
 [tool.pyright]
