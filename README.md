@@ -18,6 +18,7 @@ Tracewise is an open-source, local-first web application testing CLI. It discove
 - **Evidence-Backed Findings** — Separates confirmed defects, suspected issues, recommendations, and environment errors using fingerprint deduplication and SHA-256 artifacts.
 - **Self-Contained Offline Reports (`report`)** — Generates XSS-safe HTML (with embedded IBM Plex typography, light/dark/print themes), JSON, and Markdown reports with zero external network dependencies.
 - **Controlled API Load Testing (`load`)** — Generates bounded Grafana k6 scripts with `--dry-run` previews and explicit `--approve-load` confirmation.
+- **Optional BYOK AI Planning (`ai`)** — Proposes schema-validated draft scenarios from a minimized `ApplicationModel` with zero-network `--preview`, explicit consent, and local USD cost tracking (optional extras; zero SDKs required by default).
 - **Local-First & Container-Ready** — Works natively via `uv` / `pip` or inside a pinned non-root Docker Compose setup.
 
 ---
@@ -105,6 +106,7 @@ flowchart LR
 | [Quickstart Guide](docs/guides/quickstart.md) | End-to-end local walkthrough |
 | [Installation](docs/guides/installation.md) & [Docker Guide](docs/guides/docker.md) | Native `uv`/`pip` and non-root Docker Compose setups |
 | [Writing Scenarios](docs/guides/writing-scenarios.md) | Authoring and validating test scenarios |
+| [AI Scenario Planning](docs/guides/ai-planning.md) | Optional BYOK setup, `--preview`, consent gates, and usage ledger |
 | [Architecture & Specs](docs/README.md) | Module boundaries, security model, and versioned schemas |
 | [Roadmap](docs/roadmap.md) | Milestone history and planned future capabilities |
 | [Contributing](docs/CONTRIBUTING.md) | Development setup, tests, and PR guidelines |
