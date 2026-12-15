@@ -1,0 +1,134 @@
+---
+import SignatureFooter from "../components/SignatureFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { SITE } from "../data/site";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import "../styles/animations.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonicalPath = "/",
+  noindex = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://tracewise.vercel.app";
+const canonicalUrl = `${siteOrigin}${canonicalPath === "/" ? "" : canonicalPath}`;
+const ogImageUrl = `${siteOrigin}/brand/tracewise-social-preview.png`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE.name,
+  description: SITE.description,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "macOS, Linux, Windows",
+  license: "https://opensource.org/licenses/MIT",
+  isAccessibleForFree: true,
+  url: siteOrigin,
+  codeRepository: SITE.repoUrl,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" type="image/svg+xml" href="/brand/tracewise-mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/tracewise-mark-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/tracewise-mark-16.png" />
+    <link rel="apple-touch-icon" sizes="128x128" href="/brand/tracewise-mark-128.png" />
+
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Tracewise — Find the bugs your test suite doesn't know to look for." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SignatureFooter />
+
+    <script>
+      function initScrollReveals() {
+        const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+        if (!els.length) return;
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.remove("reveal-ready");
+          for (const el of els) el.classList.add("is-visible");
+          return;
+        }
+
+        document.documentElement.classList.add("reveal-ready");
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+        );
+
+        for (const el of els) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96) {
+            el.classList.add("is-visible");
+          } else {
+            observer.observe(el);
+          }
+        }
+      }
+
+      initScrollReveals();
+      document.addEventListener("astro:page-load", initScrollReveals);
+    </script>
+  </body>
+</html>

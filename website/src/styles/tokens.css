@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+
+  /* Tracewise Light-First Palette (docs/brand/BRAND_GUIDE.md) */
+  --tw-bg: #ffffff;
+  --tw-paper: #f5f4ef;
+  --tw-hero-tint: #dff0c5;
+  --tw-signal-soft: #eef8dc;
+  --tw-paper-subtle: #eceae3;
+  --tw-ink: #11161b;
+  --tw-ink-soft: #20272d;
+  --tw-muted: #59636d;
+  --tw-slate: #a7b0b8;
+  --tw-border: #e2e4df;
+  --tw-border-strong: #11161b;
+
+  /* Signal Lime accent (brand endpoint & status accents paired with dark ink) */
+  --tw-signal: #b7f36b;
+  --tw-signal-text: #274806;
+  --tw-focus: #11161b;
+
+  /* Semantic Status Pills */
+  --tw-pass-fg: #166534;
+  --tw-pass-bg: #ecfdf5;
+  --tw-fail-fg: #991b1b;
+  --tw-fail-bg: #fef2f2;
+  --tw-warn-fg: #92400e;
+  --tw-warn-bg: #fffbeb;
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+
+  --text-hero: clamp(2.125rem, 4.2vw, 3.25rem);
+  --text-h2: clamp(1.5rem, 2.6vw, 2rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Layout */
+  --container-max: 1040px;
+  --gutter: clamp(18px, 4vw, 32px);
+  --header-height: 68px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
