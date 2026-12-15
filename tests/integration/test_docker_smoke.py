@@ -150,5 +150,16 @@ def test_docker_compose_scan_demo_app() -> None:
         conc_summary = json.loads(conc_res.stdout)
         categories = {f["category"] for f in conc_summary["findings"]}
         assert {"pageerror", "http_5xx"}.issubset(categories)
+
+        # Verify headless container fails closed for OS keyring
+        ai_status_res = subprocess.run(
+            ["docker", "compose", "run", "--rm", "tracewise", "ai", "auth", "status", "--json"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert ai_status_res.returncode == 0, ai_status_res.stderr
+        ai_statuses = json.loads(ai_status_res.stdout)
+        assert all(item["backend_approved"] is False for item in ai_statuses)
     finally:
         subprocess.run(["docker", "compose", "down"], check=False, capture_output=True)

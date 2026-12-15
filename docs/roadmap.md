@@ -23,10 +23,11 @@ Tracewise is developed in capability-based milestones. The first major phase (**
 - **M8 — Hardening, Documentation, and First Non-AI Release** *(Complete)*
   - Adversarial security & fault-injection testing, clean-environment native and Docker Compose verification, complete user guides, and `0.1.0a1` pre-release candidate.
 
-## Post-M8 Roadmap (After Deterministic Foundation)
+## Post-M8 Roadmap (M9–M14 Implemented)
 
-Once M8 is accepted:
-- **LLM Provider Layer & BYOK Cost Accounting:** Provider-independent adapters, token usage tracking, and budget circuit breakers.
-- **AI-Assisted Scenario Planning:** Behavioral user profiles proposing schema-validated scenarios from `ApplicationModel`.
-- **AI-Assisted Finding Interpretation & Regression Export:** Clearly labeled hypotheses, fix recommendations, and export to standalone Playwright tests.
-- **Future Extensions:** Static route/OpenAPI discovery, native mobile adapter evaluation (e.g., Maestro), historical multi-run analytics, and optional distributed execution.
+- **M9–M11 — AI Security Contracts, Keyring Policy & Direct Provider Adapters** *(Complete)*
+  - `ADR-0002`, fail-closed 4-OS keyring allowlist, Playwright/`k6` subprocess env scrubbing, SQLite `v3` (`llm_requests`, `ai_plans`), pinned capability registry, and direct stateless adapters for OpenAI (`store=False`), Anthropic (`output_config`), and Google Gemini (`generate_content`).
+- **M12–M14 — Minimized Planner, Pricing/Budget Guards & Evaluation** *(Complete)*
+  - `SanitizedAppModel` PII/secret scrubbing, zero-network `--preview`, `--consent-send-data` gate, deterministic risk/quarantine validation, versioned USD pricing catalog & budget circuit breakers, `tracewise ai {auth,providers,plan,plans,usage}`, and offline planner evaluation.
+- **Future Extensions (Beyond M14):**
+  - AI-assisted finding explanation & Playwright test-code export, static OpenAPI/AST route ingestion, native mobile adapter evaluation (e.g., Maestro), and historical multi-run analytics.

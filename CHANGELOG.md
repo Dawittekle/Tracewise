@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI Presentation & Progress:** Direct `rich` theme/console layer (`--no-color`, `NO_COLOR`, `TERM=dumb`/`unknown`, TTY detection), trace-inspired live status indicator for long-running commands, and strict `--json` stdout purity.
 - **Offline HTML Report Identity:** Warm Paper (`#F5F4EF`) and Deep Ink (`#11161B`) light, dark, and print stylesheets with embedded SVG mark and offline IBM Plex WOFF2 typography.
 - **Packaging:** Excluded `docs/brand/source/full_size.png` and `mydocs/**` from source distributions while bundling runtime reporting assets cleanly in wheels.
+- **Optional BYOK AI Scenario Planning (`M9`–`M14`):**
+  - Added optional extras (`ai-keyring`, `ai-openai`, `ai-anthropic`, `ai-gemini`, `ai`) keeping the default install free of LLM SDKs.
+  - Added fail-closed 4-OS keyring allowlist, `GEMINI_API_KEY` policy, and Playwright/`k6` subprocess env scrubbing (`src/tracewise/credentials/`).
+  - Added direct stateless `OpenAIAdapter` (`store=False`), `AnthropicAdapter`, and `GeminiAdapter` with bounded transient retries and no-retry read timeouts (`src/tracewise/llm/`).
+  - Added `SanitizedAppModel` minimization, zero-network `--preview`, `--consent-send-data` gate, deterministic risk/quarantine validator, and `.tracewise/plans/` draft workflow (`src/tracewise/planning/`).
+  - Added SQLite `v3` (`llm_requests`, `ai_plans`), versioned `pricing_catalog.json`, pre-call USD budget circuit breakers, `tracewise ai {auth,providers,plan,plans,usage}`, and optional BYOK usage section in offline reports.
 
 ## [0.1.0a1] - 2026-12-13
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from tracewise.core.errors import StorageError
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 
 _SCHEMA_V1_SQL = """
 CREATE TABLE IF NOT EXISTS applications (
@@ -128,6 +128,58 @@ CREATE TABLE IF NOT EXISTS load_runs (
 );
 """
 
+_SCHEMA_V3_SQL = """
+CREATE TABLE IF NOT EXISTS llm_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT NOT NULL UNIQUE,
+    plan_id TEXT,
+    provider_request_id TEXT,
+    started_at TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    task_type TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    attempt_count INTEGER NOT NULL,
+    error_code TEXT,
+    input_tokens INTEGER,
+    cached_input_tokens INTEGER,
+    cache_write_tokens INTEGER,
+    output_tokens INTEGER,
+    reasoning_tokens INTEGER,
+    tool_tokens INTEGER,
+    provider_total_tokens INTEGER,
+    estimated_cost_usd TEXT,
+    currency TEXT NOT NULL,
+    pricing_catalog_version TEXT,
+    pricing_effective_date TEXT,
+    cost_status TEXT NOT NULL,
+    prompt_template_version TEXT NOT NULL,
+    payload_sha256 TEXT NOT NULL,
+    plan_schema_version INTEGER NOT NULL,
+    record_json TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_llm_requests_started_at ON llm_requests (started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_llm_requests_provider ON llm_requests (provider);
+CREATE INDEX IF NOT EXISTS idx_llm_requests_plan_id ON llm_requests (plan_id);
+
+CREATE TABLE IF NOT EXISTS ai_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    plan_id TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    base_origin TEXT NOT NULL,
+    app_model_sha256 TEXT NOT NULL,
+    scenario_count INTEGER NOT NULL,
+    rejected_count INTEGER NOT NULL,
+    plan_rel_path TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_plans_created_at ON ai_plans (created_at DESC);
+"""
+
 
 def open_database(db_path: Path) -> sqlite3.Connection:
     """Open SQLite connection, verify schema version, and apply migrations."""
@@ -175,6 +227,19 @@ def open_database(db_path: Path) -> sqlite3.Connection:
                     "INSERT INTO schema_migrations (version, applied_at, description) "
                     "VALUES (?, ?, ?);",
                     (2, datetime.now(UTC).isoformat(), "Add load_runs table for k6 metrics"),
+                )
+
+        if current_ver < 3:
+            with conn:
+                conn.executescript(_SCHEMA_V3_SQL)
+                conn.execute(
+                    "INSERT INTO schema_migrations (version, applied_at, description) "
+                    "VALUES (?, ?, ?);",
+                    (
+                        3,
+                        datetime.now(UTC).isoformat(),
+                        "Add llm_requests and ai_plans tables for AI planning and usage ledger",
+                    ),
                 )
 
         return conn

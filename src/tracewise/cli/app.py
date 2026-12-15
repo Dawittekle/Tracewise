@@ -6,6 +6,7 @@ import typer
 import typer.rich_utils
 
 from tracewise import __version__
+from tracewise.cli.ai_cmd import ai_app
 from tracewise.cli.console import (
     create_console_context,
     is_color_disabled_by_env,
@@ -40,6 +41,7 @@ app.command(name="report")(report_command)
 app.command(name="load")(load_command)
 app.add_typer(scenario_app, name="scenario")
 app.add_typer(runs_app, name="runs")
+app.add_typer(ai_app, name="ai")
 
 
 def _version_callback(value: bool) -> None:
