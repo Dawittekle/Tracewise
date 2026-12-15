@@ -1,0 +1,1001 @@
+<div class="wordmark-stage" aria-hidden="true" data-canvas-active="false">
+  <div class="wordmark-container">
+    <div class="wordmark-box" style="aspect-ratio: 512 / 136;">
+      <p class="spin-counter" aria-live="off"></p>
+
+      <!-- Static reduced-motion & pre-hydration SVG wordmark matching the monoline geometry -->
+      <svg
+        viewBox="0 -46 512 136"
+        class="wordmark-fallback"
+        role="presentation"
+        preserveAspectRatio="xMidYMax meet"
+      >
+        <defs>
+          <pattern id="tw-pixel-grid-light" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="4.5" height="4.5" fill="#11161B" />
+          </pattern>
+          <mask id="tw-wordmark-mask-light">
+            <g fill="none" stroke="#FFFFFF" stroke-width="17.5" stroke-linecap="butt" stroke-linejoin="round">
+              <path d="M20 -24V90M0 9H40" />
+              <path d="M55 0V90M55 32A22 22 0 0 1 77 9H88" />
+              <path d="M104 34A21 24 0 0 1 146 34V54A21 24 0 0 1 104 54ZM146 0V90" />
+              <path d="M207 15.5A21 24 0 0 0 172 34V56A21 24 0 0 0 207 74.5" />
+              <path d="M226 45H268V34A21 24 0 0 0 226 34V56A21 24 0 0 0 262 74.5" />
+              <path d="M294 0V61A16 19 0 0 0 326 61V12M326 61A16 19 0 0 0 358 61V0" />
+              <path d="M384 0V90" />
+              <path d="M432 14A15 15 0 1 0 409.5 34.7L430.5 55.3A15 15 0 1 1 408 76" />
+              <path d="M460 45H502V34A21 24 0 0 0 460 34V56A21 24 0 0 0 496 74.5" />
+            </g>
+          </mask>
+        </defs>
+
+        <rect
+          x="0"
+          y="-46"
+          width="512"
+          height="136"
+          fill="url(#tw-pixel-grid-light)"
+          mask="url(#tw-wordmark-mask-light)"
+          opacity="0.72"
+        />
+
+        <!-- Interactive Signal Star silhouette + Tracewise Signal Lime endpoint core over 'i' -->
+        <g transform="translate(384 -26)" fill="#11161B">
+          <path
+            d="M-3.4 0L-3.4 -18.7A19 19 0 0 1 3.4 -18.7L3.4 0ZM-2.4 -2.4L10.8 -15.6A19 19 0 0 1 15.6 -10.8L2.4 2.4ZM0 -3.4L18.7 -3.4A19 19 0 0 1 18.7 3.4L0 3.4ZM2.4 -2.4L15.6 10.8A19 19 0 0 1 10.8 15.6L-2.4 2.4ZM3.4 0L3.4 18.7A19 19 0 0 1 -3.4 18.7L-3.4 0ZM2.4 2.4L-10.8 15.6A19 19 0 0 1 -15.6 10.8L-2.4 -2.4ZM0 3.4L-18.7 3.4A19 19 0 0 1 -18.7 -3.4L0 -3.4ZM-2.4 2.4L-15.6 -10.8A19 19 0 0 1 -10.8 -15.6L2.4 -2.4Z"
+          />
+          <circle cx="0" cy="0" r="6.5" fill="#B7F36B" stroke="#11161B" stroke-width="2" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <canvas class="wordmark-canvas"></canvas>
+
+  <!-- Custom aimed Tracewise air-blower cursor (hidden on touch & reduced motion) -->
+  <svg
+    width="56"
+    height="30"
+    viewBox="-54 -15 56 30"
+    class="blower-cursor"
+    style="transform-origin: 54px 15px"
+  >
+    <path d="M-1 -1.7 L-18 -3.1 L-18 3.1 L-1 1.7 Q0.4 1.7 0.4 0 Q0.4 -1.7 -1 -1.7 Z" fill="currentColor" />
+    <rect x="-23" y="-5" width="6" height="10" rx="1.6" fill="currentColor" />
+    <g class="blower-bulb" style="transform-box: fill-box; transform-origin: 100% 50%">
+      <ellipse cx="-36" cy="0" rx="14.5" ry="12" fill="currentColor" />
+      <ellipse cx="-40" cy="-5" rx="5" ry="2.4" fill="#B7F36B" opacity="0.72" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .wordmark-stage {
+    position: relative;
+    width: 100%;
+    padding-top: clamp(48px, 6.5vw, 96px);
+    overflow: hidden;
+    color: var(--tw-ink);
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .wordmark-container {
+    position: relative;
+    width: 100%;
+    max-width: 1380px;
+    margin-inline: auto;
+    padding-inline: clamp(12px, 2.2vw, 32px);
+  }
+
+  .wordmark-box {
+    position: relative;
+    width: 100%;
+  }
+
+  .spin-counter {
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--tw-muted);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .spin-counter[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .spin-counter :global(.spin-value) {
+    color: var(--tw-ink);
+    font-weight: 600;
+  }
+
+  .wordmark-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wordmark-canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+  }
+
+  .wordmark-stage[data-canvas-active="true"] .wordmark-fallback {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wordmark-stage[data-canvas-active="true"] .wordmark-canvas {
+    display: block;
+  }
+
+  .blower-cursor {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .wordmark-stage[data-canvas-active="false"] .blower-cursor {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark-stage .wordmark-fallback {
+      opacity: 1;
+    }
+    .wordmark-stage .wordmark-canvas,
+    .wordmark-stage .blower-cursor {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const stage = document.querySelector(".wordmark-stage") as HTMLElement | null;
+    const box = stage?.querySelector(".wordmark-box") as HTMLElement | null;
+    const canvas = stage?.querySelector(".wordmark-canvas") as HTMLCanvasElement | null;
+    const blower = stage?.querySelector(".blower-cursor") as SVGSVGElement | null;
+    const bulb = stage?.querySelector(".blower-bulb") as SVGGElement | null;
+    const counterEl = stage?.querySelector(".spin-counter") as HTMLParagraphElement | null;
+    if (!stage || !box || !canvas || !blower || !bulb) return;
+
+    const prefersReduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      stage.setAttribute("data-canvas-active", "false");
+      return;
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // 1. Canonical geometric monoline wordmark ("tracewise") + Signal Star over 'i'
+    const VB_X = 0;
+    const VB_Y = -46;
+    const VB_W = 512;
+    const VB_H = 136;
+    const STROKE_W = 17.5;
+
+    const LETTER_PATHS = [
+      "M20 -24V90M0 9H40", // t
+      "M55 0V90M55 32A22 22 0 0 1 77 9H88", // r
+      "M104 34A21 24 0 0 1 146 34V54A21 24 0 0 1 104 54ZM146 0V90", // a
+      "M207 15.5A21 24 0 0 0 172 34V56A21 24 0 0 0 207 74.5", // c
+      "M226 45H268V34A21 24 0 0 0 226 34V56A21 24 0 0 0 262 74.5", // e
+      "M294 0V61A16 19 0 0 0 326 61V12M326 61A16 19 0 0 0 358 61V0", // w
+      "M384 0V90", // i stem
+      "M432 14A15 15 0 1 0 409.5 34.7L430.5 55.3A15 15 0 1 1 408 76", // s
+      "M460 45H502V34A21 24 0 0 0 460 34V56A21 24 0 0 0 496 74.5", // e
+    ];
+
+    const STAR_CX = 384;
+    const STAR_CY = -26;
+    const STAR_R = 19;
+
+    // 8-petal star geometry centered at (0, 0) matching Multica ray taper proportionally
+    function buildStarPath(): string {
+      const round3 = (n: number) => Math.round(n * 1000) / 1000;
+      const angles = [-90, -45, 0, 45, 90, 135, 180, 225];
+      const r = STAR_R;
+      const half = (19 / 2) * (r / 50);
+      const outerLen = Math.sqrt(r * r - half * half);
+      return angles
+        .map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const ca = Math.cos(rad);
+          const sa = Math.sin(rad);
+          const pt = (lx: number, ly: number) => `${round3(lx * ca - ly * sa)} ${round3(lx * sa + ly * ca)}`;
+          return `M${pt(0, -half)}L${pt(outerLen, -half)}A${r} ${r} 0 0 1 ${pt(outerLen, half)}L${pt(0, half)}Z`;
+        })
+        .join("");
+    }
+    const STAR_PATH_D = buildStarPath();
+
+    // 2. 8x8 ordered Bayer dither threshold matrix
+    const BAYER = (() => {
+      const m = new Float32Array(64);
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          let v = 0;
+          for (let b = 0, px = x, pxpy = x ^ y; b < 3; b++, px >>= 1, pxpy >>= 1) {
+            v = (v << 2) | ((pxpy & 1) << 1) | (px & 1);
+          }
+          m[8 * y + x] = (v + 0.5) / 64;
+        }
+      }
+      return m;
+    })();
+
+    const CELL = 3;
+    const STEP_SNAP = Math.PI / 4;
+    const MAX_SPIN_SPEED = 38;
+    const INK_COLOR = "#11161B";
+    const SIGNAL_LIME = "#B7F36B";
+
+    let stageW = 0;
+    let stageH = 0;
+    let boxW = 0;
+    let boxH = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+    let cols = 0;
+    let rows = 0;
+    let scale = 1;
+
+    let baseGrid: Uint8Array = new Uint8Array(0);
+    let activeGrid: Uint8Array = new Uint8Array(0);
+    let displacedMask: Uint8Array = new Uint8Array(0);
+
+    let revealProgress = 0;
+    let revealed = false;
+    let rafId = 0;
+    let lastTime = 0;
+    let hoverWakeCooldown = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let lastPointerTime = 0;
+
+    // Cursor spotlight smoothing state
+    const spot = { x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0 };
+    let spotRadiusPx = 1;
+    let spinGlow = 0;
+
+    // Signal star center in stage coordinates + rotation state
+    const star = {
+      x: 0,
+      y: 0,
+      reach: 0,
+      col0: 0,
+      row0: 0,
+      span: 0,
+      drawnAt: Number.NaN,
+      angle: 0,
+      speed: 0,
+      free: false,
+      settling: false,
+      target: 0,
+    };
+
+    const aim = { x: 0, y: 0, angle: 0, shown: false };
+
+    interface GustParticle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      age: number;
+      big: boolean;
+      lime: boolean;
+      hit: boolean;
+      knocks: number;
+    }
+
+    interface DisplacedTile {
+      idx: number;
+      hx: number;
+      hy: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      age: number;
+      alpha: number;
+      lime: boolean;
+    }
+
+    let gusts: GustParticle[] = [];
+    let displaced: DisplacedTile[] = [];
+    let touchResetTimer = 0;
+
+    // Global persistent Signal Spin state (/api/signal-spins -> Upstash Redis, with localStorage fallback)
+    const LOCAL_KEY = "tracewise:signal_spins";
+    let persistentBackend: boolean | null = null;
+    let serverSpins: number | null = null;
+    let inFlightSpins = 0;
+    let pendingTurns = 0;
+    let shownSpinCount = -1;
+    let syncingSpins = false;
+    let lastPollAt = 0;
+    let flushTimer = 0;
+    let pollInterval = 0;
+    let footerVisible = false;
+
+    const readLocalSpins = (): number => {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_KEY);
+        const val = raw ? Number.parseInt(raw, 10) : 0;
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const writeLocalSpins = (total: number) => {
+      try {
+        window.localStorage.setItem(LOCAL_KEY, String(Math.max(0, Math.floor(total))));
+      } catch {
+        // Ignore storage quota/private mode errors.
+      }
+    };
+
+    const syncSpinCounter = () => {
+      if (!counterEl || serverSpins === null) return;
+      const total = Math.floor(serverSpins + inFlightSpins + pendingTurns);
+      if (total !== shownSpinCount && total > 0) {
+        shownSpinCount = total;
+        counterEl.setAttribute("data-visible", "true");
+        counterEl.innerHTML = `<span class="spin-value">${total.toLocaleString()}</span> ${
+          total === 1 ? "signal spin" : "signal spins"
+        }`;
+      }
+    };
+
+    const applyServerTotal = (remoteSpins: number, committedBatch: number) => {
+      if (serverSpins !== null && !prefersReduced) {
+        const externalDelta = remoteSpins - serverSpins - committedBatch;
+        if (externalDelta > 0) {
+          const prev = star.speed;
+          star.speed = Math.max(prev, Math.min(18, prev + externalDelta * Math.PI));
+          star.free = true;
+          star.settling = false;
+          scheduleTick();
+        }
+      }
+      serverSpins = remoteSpins;
+      writeLocalSpins(remoteSpins);
+      syncSpinCounter();
+    };
+
+    const syncWithBackend = async (keepalive = false) => {
+      if (syncingSpins) return;
+      syncingSpins = true;
+      try {
+        if (persistentBackend === true && Math.floor(pendingTurns) >= 1) {
+          const batch = Math.min(30, Math.floor(pendingTurns));
+          pendingTurns -= batch;
+          inFlightSpins = batch;
+          try {
+            const res = await fetch("/api/signal-spins", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ spins: batch }),
+              keepalive,
+            });
+            inFlightSpins = 0;
+            if (res.ok) {
+              const data = await res.json();
+              if (data.persistent && typeof data.spins === "number") {
+                applyServerTotal(data.spins, batch);
+                lastPollAt = Date.now();
+              } else {
+                persistentBackend = false;
+                serverSpins = (serverSpins ?? 0) + batch;
+                writeLocalSpins(serverSpins + Math.floor(pendingTurns));
+                syncSpinCounter();
+              }
+            } else {
+              pendingTurns += batch;
+              syncSpinCounter();
+            }
+          } catch {
+            inFlightSpins = 0;
+            pendingTurns += batch;
+          }
+        } else if (!keepalive && (persistentBackend === null || Date.now() - lastPollAt >= 6000)) {
+          lastPollAt = Date.now();
+          const res = await fetch("/api/signal-spins", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.persistent && typeof data.spins === "number") {
+              persistentBackend = true;
+              applyServerTotal(data.spins, 0);
+            } else {
+              persistentBackend = false;
+              if (serverSpins === null) {
+                serverSpins = readLocalSpins();
+              }
+              syncSpinCounter();
+            }
+          } else if (serverSpins === null) {
+            persistentBackend = false;
+            serverSpins = readLocalSpins();
+            syncSpinCounter();
+          }
+        }
+      } catch {
+        if (serverSpins === null) {
+          persistentBackend = false;
+          serverSpins = readLocalSpins();
+          syncSpinCounter();
+        }
+      } finally {
+        syncingSpins = false;
+      }
+    };
+
+    const scheduleFlush = () => {
+      clearTimeout(flushTimer);
+      flushTimer = window.setTimeout(() => {
+        void syncWithBackend(false);
+      }, 350);
+    };
+
+    const updatePollingState = () => {
+      const active = footerVisible && !document.hidden;
+      if (active && !pollInterval) {
+        void syncWithBackend(false);
+        pollInterval = window.setInterval(() => void syncWithBackend(false), 2000);
+      } else if (!active && pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = 0;
+        void syncWithBackend(true);
+      }
+    };
+
+    function rasterizeGrid(
+      widthPx: number,
+      heightPx: number,
+      gridCols: number,
+      gridRows: number,
+      drawFn: (c: CanvasRenderingContext2D) => void
+    ): Uint8Array {
+      const out = new Uint8Array(gridCols * gridRows);
+      const off = document.createElement("canvas");
+      off.width = Math.max(1, Math.ceil(widthPx));
+      off.height = Math.max(1, Math.ceil(heightPx));
+      const oc = off.getContext("2d", { willReadFrequently: true });
+      if (!oc) return out;
+      drawFn(oc);
+      const data = oc.getImageData(0, 0, off.width, off.height).data;
+      for (let r = 0; r < gridRows; r++) {
+        const py = Math.min(off.height - 1, Math.floor(CELL * r + CELL * 0.5));
+        for (let c = 0; c < gridCols; c++) {
+          const px = Math.min(off.width - 1, Math.floor(CELL * c + CELL * 0.5));
+          out[r * gridCols + c] = data[(py * off.width + px) * 4 + 3] >= 128 ? 1 : 0;
+        }
+      }
+      return out;
+    }
+
+    const updateAim = (px: number, py: number) => {
+      aim.x = px;
+      aim.y = py;
+      if (Math.hypot(star.x - px, star.y - py) > star.reach) {
+        aim.angle = Math.atan2(star.y - py, star.x - px);
+      }
+      blower.style.transform = `translate(${px - 54}px, ${py - 15}px) rotate(${aim.angle}rad)`;
+    };
+
+    const setBlowerVisible = (visible: boolean) => {
+      aim.shown = visible;
+      blower.style.opacity = visible ? "1" : "0";
+    };
+
+    const setBulbSqueeze = (squeezed: boolean) => {
+      bulb.style.transition = squeezed
+        ? "transform 70ms ease-in"
+        : "transform 260ms cubic-bezier(.3, 1.8, .5, 1)";
+      bulb.style.transform = squeezed ? "scale(1.05, 0.68)" : "";
+    };
+
+    const kickSpin = (impulse: number) => {
+      const prev = star.speed;
+      star.speed = Math.max(prev, Math.min(MAX_SPIN_SPEED, prev + impulse));
+      star.free = true;
+      star.settling = false;
+      return star.speed - prev;
+    };
+
+    const addTurnRadians = (deltaRad: number) => {
+      if (serverSpins === null) {
+        serverSpins = readLocalSpins();
+      }
+      const prevFloor = Math.floor(pendingTurns);
+      pendingTurns += Math.abs(deltaRad) / (2 * Math.PI);
+      const nextFloor = Math.floor(pendingTurns);
+      if (nextFloor > prevFloor) {
+        if (persistentBackend === false) {
+          writeLocalSpins(serverSpins + nextFloor);
+        } else if (persistentBackend === true) {
+          scheduleFlush();
+        }
+      }
+      syncSpinCounter();
+    };
+
+    // Core ordered-Bayer + spotlight + bottom-fade opacity curve:
+    // Soft whisper-light gray at rest (~0.11 alpha), solid bold Deep Ink ONLY on hover/spin!
+    const cellAlpha = (row: number, col: number): number => {
+      if (boxH <= 0) return 0;
+      const py = CELL * row + CELL * 0.5;
+      const progress = (py - offsetY) / boxH;
+      const revealGate = 1.4 * revealProgress - progress;
+      const fadeFloor = Math.min(1, 2.08 - progress * 1.56) + 0.7 * spinGlow;
+      const sweepAlpha = revealGate > 0 ? Math.max(0.18, fadeFloor) : 0;
+
+      let spotlightAlpha = 0;
+      if (spot.r > 0.01) {
+        const px = CELL * col + CELL * 0.5;
+        const dist = Math.hypot(px - spot.x, py - spot.y) / spotRadiusPx;
+        spotlightAlpha = Math.max(0, 1 - dist * dist);
+      }
+
+      const density = Math.max(sweepAlpha, spotlightAlpha);
+      if (density <= BAYER[(row % 8) * 8 + (col % 8)]) return 0;
+      return Math.min(1, 0.11 + 0.62 * spinGlow + 0.85 * spotlightAlpha);
+    };
+
+    const stampStarIntoGrid = () => {
+      if (star.drawnAt === star.angle || !cols) return;
+      star.drawnAt = star.angle;
+      const { col0, row0, span } = star;
+      if (span <= 0) return;
+      const starPath = new Path2D(STAR_PATH_D);
+      const starPixels = rasterizeGrid(CELL * span, CELL * span, span, span, (oc) => {
+        oc.translate(star.x - CELL * col0, star.y - CELL * row0);
+        oc.rotate(star.angle);
+        oc.scale(scale, scale);
+        oc.fill(starPath);
+      });
+      for (let r = 0; r < span; r++) {
+        const gr = row0 + r;
+        if (gr < 0 || gr >= rows) continue;
+        for (let c = 0; c < span; c++) {
+          const gc = col0 + c;
+          if (gc < 0 || gc >= cols) continue;
+          const idx = gr * cols + gc;
+          activeGrid[idx] = baseGrid[idx] | starPixels[r * span + c];
+        }
+      }
+    };
+
+    const knockNearbyTiles = (g: GustParticle, maxKnocks: number) => {
+      const col = Math.floor(g.x / CELL);
+      const row = Math.floor(g.y / CELL);
+      const chance = 0.36 * Math.min(1, Math.hypot(g.vx, g.vy) / 820);
+      for (let r = row - 1; r <= row + 1 && g.knocks < maxKnocks; r++) {
+        if (r < 0 || r >= rows) continue;
+        for (let c = col - 1; c <= col + 1 && g.knocks < maxKnocks; c++) {
+          if (c < 0 || c >= cols) continue;
+          const idx = r * cols + c;
+          if (!baseGrid[idx] || displacedMask[idx] || displaced.length >= 2400) continue;
+          if (Math.random() > chance) continue;
+          const alpha = cellAlpha(r, c);
+          if (!alpha) continue;
+          displacedMask[idx] = 1;
+          g.knocks++;
+          const hx = c * CELL;
+          const hy = r * CELL;
+          const nearStar = Math.hypot(hx - star.x, hy - star.y) < star.reach * 2.2;
+          displaced.push({
+            idx,
+            hx,
+            hy,
+            x: hx,
+            y: hy,
+            vx: g.vx * (0.35 + 0.35 * Math.random()) + (Math.random() - 0.5) * 120,
+            vy: g.vy * (0.35 + 0.35 * Math.random()) + (Math.random() - 0.5) * 120,
+            age: 0,
+            alpha,
+            lime: nearStar && Math.random() < 0.45,
+          });
+          g.vx *= 0.92;
+          g.vy *= 0.92;
+        }
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+
+      spot.x += (spot.tx - spot.x) * 0.2;
+      spot.y += (spot.ty - spot.y) * 0.2;
+      spot.r += (spot.tr - spot.r) * 0.14;
+      spotRadiusPx = Math.max(1, 0.105 * boxW * spot.r);
+
+      if (revealed && revealProgress < 1) {
+        revealProgress = Math.min(1, revealProgress + 0.025);
+      }
+
+      // Advance gust particles
+      const drag = Math.exp(-1.1 * dt);
+      gusts = gusts.filter((g) => {
+        g.age += dt;
+        if (g.age < 0) return true;
+        g.vx *= drag;
+        g.vy *= drag;
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        const dx = g.x - star.x;
+        const dy = g.y - star.y;
+        const dist = Math.hypot(dx, dy);
+        if (!g.hit && dist < star.reach) {
+          g.hit = true;
+          const speed = Math.hypot(g.vx, g.vy);
+          addTurnRadians(kickSpin((0.45 * speed) / 820));
+          // Tangential deflection + Signal Lime spark burst on star hit
+          g.lime = Math.random() < 0.55;
+          if (dist > 0.01) {
+            g.vx = (-dy / dist) * speed * 0.55 + 0.25 * g.vx;
+            g.vy = (dx / dist) * speed * 0.55 + 0.25 * g.vy;
+          }
+        } else if (g.knocks < 3) {
+          knockNearbyTiles(g, 3);
+        }
+        return g.age < 1.35 && Math.hypot(g.vx, g.vy) > 30;
+      });
+      const gustsActive = gusts.length > 0;
+
+      // Advance spring-back displaced glyph tiles
+      let displacedActive = false;
+      if (displaced.length > 0) {
+        const tileDrag = Math.exp(-2.4 * dt);
+        displaced = displaced.filter((p) => {
+          p.age += dt;
+          if (p.age > 0.68) {
+            const k = 26 * Math.min(1, (p.age - 0.68) / 0.8);
+            const damp = 2 * Math.sqrt(k);
+            p.vx += ((p.hx - p.x) * k - damp * p.vx) * dt;
+            p.vy += ((p.hy - p.y) * k - damp * p.vy) * dt;
+          } else {
+            p.vx *= tileDrag;
+            p.vy *= tileDrag;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          const settled =
+            p.age > 6 ||
+            (p.age > 0.68 &&
+              Math.hypot(p.hx - p.x, p.hy - p.y) < 1.5 &&
+              Math.hypot(p.vx, p.vy) < 20);
+          if (settled) {
+            displacedMask[p.idx] = 0;
+          }
+          return !settled;
+        });
+        displacedActive = displaced.length > 0;
+      }
+
+      // Advance star rotational momentum + 45-degree detent settle
+      let starActive = false;
+      if (star.free) {
+        if (!star.settling && Math.abs(star.speed) < 2.4) {
+          star.settling = true;
+          const projected = star.angle + Math.sign(star.speed) * STEP_SNAP * 0.25;
+          star.target = Math.round(projected / STEP_SNAP) * STEP_SNAP;
+        }
+        if (star.settling) {
+          const damp = 2 * Math.sqrt(90);
+          star.speed += (-90 * (star.angle - star.target) - damp * star.speed) * dt;
+          star.angle += star.speed * dt;
+          if (Math.abs(star.angle - star.target) < 0.001 && Math.abs(star.speed) < 0.01) {
+            star.angle = star.target % (2 * Math.PI);
+            star.speed = 0;
+            star.free = false;
+            star.settling = false;
+          } else {
+            starActive = true;
+          }
+        } else {
+          star.speed *= Math.exp(-1 * dt);
+          star.angle += star.speed * dt;
+          starActive = true;
+        }
+      }
+
+      const targetGlow = Math.min(1, Math.abs(star.speed) / 24);
+      spinGlow += (targetGlow - spinGlow) * (1 - Math.exp(-3 * dt));
+      if (!targetGlow && spinGlow < 0.003) spinGlow = 0;
+
+      stampStarIntoGrid();
+
+      // Render frame
+      ctx.clearRect(0, 0, stageW, stageH);
+      ctx.fillStyle = INK_COLOR;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          if (!activeGrid[idx] || displacedMask[idx]) continue;
+          const alpha = cellAlpha(r, c);
+          if (!alpha) continue;
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(CELL * c, CELL * r, CELL, CELL);
+        }
+      }
+
+      // Render Signal Lime trace endpoint dot centered inside the rotating Signal Star
+      // Quietly muted at rest to match light gray wordmark, snapping bold on hover/spin
+      if (revealProgress > 0.25 && star.reach > 4) {
+        const starSpot =
+          spot.r > 0.01
+            ? Math.max(0, 1 - Math.hypot(star.x - spot.x, star.y - spot.y) / spotRadiusPx)
+            : 0;
+        const focusIntensity = Math.min(1, Math.max(spinGlow, starSpot));
+        const revealGate = Math.min(1, (revealProgress - 0.25) / 0.45);
+        const coreR = Math.max(2.2, 4.1 * scale);
+        ctx.globalAlpha = revealGate * (0.28 + 0.72 * focusIntensity);
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, coreR + Math.max(1.2, 1.5 * scale), 0, Math.PI * 2);
+        ctx.fillStyle = INK_COLOR;
+        ctx.fill();
+        ctx.globalAlpha = revealGate * (0.42 + 0.58 * focusIntensity);
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, coreR, 0, Math.PI * 2);
+        ctx.fillStyle = SIGNAL_LIME;
+        ctx.fill();
+      }
+
+      // Render spring-displaced letter/star pixel tiles
+      for (const p of displaced) {
+        const distRatio = Math.min(1, Math.hypot(p.hx - p.x, p.hy - p.y) / 30);
+        ctx.globalAlpha = p.alpha + Math.max(0, 0.35 - p.alpha) * distRatio;
+        ctx.fillStyle = p.lime ? SIGNAL_LIME : INK_COLOR;
+        ctx.fillRect(
+          CELL * Math.round(p.x / CELL),
+          CELL * Math.round(p.y / CELL),
+          CELL,
+          CELL
+        );
+      }
+
+      // Render flying wind-gust & signal sparks
+      for (const g of gusts) {
+        if (g.age < 0) continue;
+        const sizeMult = g.big && g.age > 0.12 ? 2 : 1;
+        ctx.globalAlpha = (g.lime ? 0.72 : 0.32) * (1 - g.age / 1.35);
+        ctx.fillStyle = g.lime ? SIGNAL_LIME : INK_COLOR;
+        ctx.fillRect(
+          CELL * Math.floor(g.x / CELL),
+          CELL * Math.floor(g.y / CELL),
+          CELL * sizeMult,
+          CELL * sizeMult
+        );
+      }
+      ctx.globalAlpha = 1;
+
+      const needsMore =
+        Math.abs(spot.tx - spot.x) + Math.abs(spot.ty - spot.y) > 0.5 ||
+        Math.abs(spot.tr - spot.r) > 0.01 ||
+        gustsActive ||
+        displacedActive ||
+        starActive ||
+        spinGlow > 0 ||
+        (revealed && revealProgress < 1);
+
+      if (needsMore) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        lastTime = 0;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const spawnBurst = (originX: number, originY: number, angle: number, count: number, baseSpeed: number) => {
+      for (let i = 0; i < count; i++) {
+        const spreadAngle = angle + (Math.random() + Math.random() - 1) * 0.22;
+        const spd = baseSpeed * (0.7 + 0.45 * Math.random());
+        gusts.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(spreadAngle) * spd,
+          vy: Math.sin(spreadAngle) * spd,
+          age: -0.04 * Math.random(),
+          big: Math.random() < 0.3,
+          lime: false,
+          hit: false,
+          knocks: 0,
+        });
+      }
+      lastTime = 0;
+      scheduleTick();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      spot.tx = px;
+      spot.ty = py;
+      if (spot.r < 0.01) {
+        spot.x = px;
+        spot.y = py;
+      }
+      spot.tr = 1;
+
+      if (e.pointerType !== "touch") {
+        updateAim(px, py);
+        if (!aim.shown) setBlowerVisible(true);
+
+        // Emit subtle wind-wake particles when sweeping fast on hover
+        const now = performance.now();
+        if (lastPointerTime > 0 && now - hoverWakeCooldown > 28) {
+          const dtSec = Math.max(0.008, (now - lastPointerTime) / 1000);
+          const vx = (px - lastPointerX) / dtSec;
+          const vy = (py - lastPointerY) / dtSec;
+          const ptrSpeed = Math.hypot(vx, vy);
+          if (ptrSpeed > 260) {
+            hoverWakeCooldown = now;
+            const nearStar = Math.hypot(star.x - px, star.y - py) < Math.max(85, star.reach * 4);
+            const moveAngle = nearStar ? aim.angle : Math.atan2(vy, vx);
+            spawnBurst(px, py, moveAngle, nearStar ? 4 : 2, Math.min(720, 360 + ptrSpeed * 0.3));
+          }
+        }
+        lastPointerX = px;
+        lastPointerY = py;
+        lastPointerTime = now;
+      }
+
+      scheduleTick();
+    };
+
+    const onPointerLeave = () => {
+      spot.tr = 0;
+      lastPointerTime = 0;
+      setBlowerVisible(false);
+      setBulbSqueeze(false);
+      scheduleTick();
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      updateAim(px, py);
+      setBulbSqueeze(true);
+      spawnBurst(aim.x, aim.y, aim.angle, 26, 820);
+
+      if (e.pointerType === "touch") {
+        setBlowerVisible(true);
+        clearTimeout(touchResetTimer);
+        touchResetTimer = window.setTimeout(() => {
+          setBulbSqueeze(false);
+          setBlowerVisible(false);
+        }, 480);
+      }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") setBulbSqueeze(false);
+    };
+
+    const preventSelect = (e: MouseEvent) => e.preventDefault();
+
+    const rebuild = () => {
+      const stageRect = stage.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+      stageW = stage.clientWidth;
+      stageH = stage.clientHeight;
+      boxW = boxRect.width;
+      boxH = Math.round((boxW * VB_H) / VB_W);
+      offsetX = Math.round(boxRect.left - stageRect.left);
+      offsetY = Math.round(boxRect.top - stageRect.top);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      canvas.width = Math.max(1, Math.round(stageW * dpr));
+      canvas.height = Math.max(1, Math.round(stageH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.ceil(stageW / CELL);
+      rows = Math.ceil(stageH / CELL);
+      scale = boxW / VB_W;
+
+      baseGrid =
+        stageW && boxH
+          ? rasterizeGrid(stageW, stageH, cols, rows, (oc) => {
+              oc.setTransform(scale, 0, 0, scale, offsetX - VB_X * scale, offsetY - VB_Y * scale);
+              oc.lineWidth = STROKE_W;
+              oc.lineCap = "butt";
+              oc.lineJoin = "round";
+              for (const d of LETTER_PATHS) {
+                oc.stroke(new Path2D(d));
+              }
+            })
+          : new Uint8Array(0);
+
+      activeGrid = baseGrid.slice();
+      displacedMask = new Uint8Array(baseGrid.length);
+      displaced = [];
+
+      star.x = offsetX + (STAR_CX - VB_X) * scale;
+      star.y = offsetY + (STAR_CY - VB_Y) * scale;
+      star.reach = STAR_R * scale;
+      star.col0 = Math.floor((star.x - star.reach) / CELL) - 1;
+      star.row0 = Math.floor((star.y - star.reach) / CELL) - 1;
+      star.span = Math.ceil((2 * star.reach) / CELL) + 3;
+      star.drawnAt = Number.NaN;
+
+      stampStarIntoGrid();
+      stage.setAttribute("data-canvas-active", "true");
+      scheduleTick();
+    };
+
+    const revealObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          revealed = true;
+          revealObserver.disconnect();
+          scheduleTick();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        footerVisible = Boolean(entry?.isIntersecting);
+        updatePollingState();
+      },
+      { rootMargin: "200px 0px" }
+    );
+
+    const resizeObserver = new ResizeObserver(rebuild);
+
+    revealObserver.observe(canvas);
+    visibilityObserver.observe(stage);
+    resizeObserver.observe(stage);
+    document.addEventListener("visibilitychange", updatePollingState);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", onPointerUp);
+    canvas.addEventListener("mousedown", preventSelect);
+
+    window.addEventListener("pagehide", () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(touchResetTimer);
+      clearTimeout(flushTimer);
+      clearInterval(pollInterval);
+      void syncWithBackend(true);
+      revealObserver.disconnect();
+      visibilityObserver.disconnect();
+      resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", updatePollingState);
+    });
+  })();
+</script>

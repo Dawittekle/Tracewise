@@ -1,0 +1,108 @@
+---
+import { SAFETY_BULLETS } from "../data/landing";
+import { SITE } from "../data/site";
+---
+
+<section id="security" class="section safety-band">
+  <div class="container">
+    <div class="safety-box" data-reveal>
+      <div class="safety-head">
+        <h2 class="section-title">Local-first &amp; BYOK by design</h2>
+        <p class="section-sub">
+          AI never executes arbitrary browser or shell actions. All scenarios pass local schema and
+          origin validation before deterministic workers run them.
+        </p>
+      </div>
+
+      <div class="safety-grid">
+        {
+          SAFETY_BULLETS.map((item) => (
+            <div class="safety-card">
+              <h3>{item.label}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="safety-links">
+        Read{" "}
+        <a
+          href={`${SITE.docsBase}/architecture/provider-privacy.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Provider Privacy &amp; Keyring Docs
+        </a>{" "}
+        or{" "}
+        <a href={`${SITE.docsBase}/roadmap.md`} target="_blank" rel="noopener noreferrer">
+          Public Roadmap
+        </a>
+        .
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .safety-band {
+    background-color: var(--tw-paper);
+    border-block: 1px solid var(--tw-border);
+  }
+
+  .safety-box {
+    padding: clamp(28px, 4.5vw, 48px);
+    background-color: var(--tw-bg);
+    border: 1px solid var(--tw-border);
+    border-top: 3px solid var(--tw-signal);
+    border-radius: var(--radius-md);
+  }
+
+  .safety-head .section-sub {
+    margin-bottom: 24px;
+  }
+
+  .safety-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media (min-width: 720px) {
+    .safety-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .safety-card {
+    padding: 18px 20px;
+    background-color: var(--tw-bg);
+    border: 1px solid var(--tw-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .safety-card h3 {
+    margin: 0 0 6px;
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+
+  .safety-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--tw-muted);
+    line-height: 1.55;
+  }
+
+  .safety-links {
+    margin: 20px 0 0;
+    font-size: var(--text-xs);
+    color: var(--tw-muted);
+  }
+
+  .safety-links a {
+    color: var(--tw-ink);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+</style>

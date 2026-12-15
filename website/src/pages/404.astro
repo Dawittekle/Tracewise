@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../data/site";
+---
+
+<BaseLayout
+  title="Page Not Found — Tracewise"
+  description="The requested Tracewise page could not be found."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <section class="section not-found">
+    <div class="container not-found__inner">
+      <span class="not-found__code">HTTP 404</span>
+      <h1 class="not-found__title">Route not found</h1>
+      <p class="section-sub">
+        This path is outside the Tracewise landing site. Return to the main overview or open the
+        canonical documentation on GitHub.
+      </p>
+      <div class="not-found__actions">
+        <a href="/" class="btn btn--primary">Back to Tracewise</a>
+        <a
+          href={`${SITE.docsBase}/README.md`}
+          class="btn btn--outline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Read the documentation
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: 62vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .not-found__code {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    padding: 3px 8px;
+    border: 1px solid var(--tw-border);
+    border-radius: 4px;
+    background-color: var(--tw-paper);
+    color: var(--tw-muted);
+    margin-bottom: 14px;
+  }
+
+  .not-found__title {
+    margin: 0 0 10px;
+    font-size: var(--text-hero);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

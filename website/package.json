@@ -1,0 +1,26 @@
+{
+  "name": "tracewise-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-brand": "node scripts/sync-brand-assets.mjs",
+    "check:brand": "node scripts/sync-brand-assets.mjs --check",
+    "predev": "npm run sync-brand",
+    "prebuild": "npm run sync-brand",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.58.2",
+    "typescript": "^6.0.0"
+  }
+}

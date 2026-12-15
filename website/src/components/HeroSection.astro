@@ -1,0 +1,489 @@
+---
+import { DEMO_CLI_OUTPUT, DEMO_FINDINGS_ROWS, HERO_HIGHLIGHTS } from "../data/landing";
+import { SITE } from "../data/site";
+---
+
+<section id="top" class="hero-stage">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="hero-header hero-enter">
+      <h1 class="hero-title">
+        <span class="hero-title__light">Find the bugs your test suite</span>
+        <span class="hero-title__bold">doesn&apos;t know to look for.</span>
+      </h1>
+
+      <ul class="hero-pill" aria-label="Core capabilities">
+        {
+          HERO_HIGHLIGHTS.map((item) => (
+            <li>
+              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="9" fill="#B7F36B" />
+                <path
+                  d="M5 9.2L7.7 11.9L13.2 6.2"
+                  stroke="#11161B"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- PocketBase-inspired crisp light product frame overlapping onto white -->
+    <div class="product-frame hero-enter--delay">
+      <div class="frame-topbar">
+        <div class="frame-brand">
+          <img src="/brand/tracewise-mark-reversed.svg" alt="" width="18" height="18" />
+          <div class="frame-tabs" role="tablist" aria-label="Product preview mode">
+            <button
+              type="button"
+              role="tab"
+              id="hero-tab-report"
+              aria-selected="true"
+              aria-controls="hero-panel-report"
+              class="frame-tab is-active"
+            >
+              Findings Report
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="hero-tab-cli"
+              aria-selected="false"
+              aria-controls="hero-panel-cli"
+              tabindex="-1"
+              class="frame-tab"
+            >
+              CLI Session
+            </button>
+          </div>
+        </div>
+        <code class="frame-target">http://127.0.0.1:8000</code>
+      </div>
+
+      <div id="hero-panel-report" role="tabpanel" aria-labelledby="hero-tab-report" class="frame-body">
+        <aside class="frame-sidebar">
+          <p class="sidebar-label">Workspace</p>
+          <ul class="sidebar-list">
+            <li class="is-selected">Run #run_demo_01</li>
+            <li>Routes mapped (8)</li>
+            <li>Scenarios (4)</li>
+            <li>BYOK cost ($0.0016)</li>
+          </ul>
+        </aside>
+
+        <div class="frame-main">
+          <div class="frame-main__head">
+            <span class="crumb">Runs / <strong>SC-001..SC-004</strong></span>
+            <span class="status-note">Offline HTML · XSS Escaped</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="preview-table tabular-nums">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Route</th>
+                  <th>Classification</th>
+                  <th>Status</th>
+                  <th>Observed Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  DEMO_FINDINGS_ROWS.map((row) => (
+                    <tr>
+                      <td>
+                        <code>{row.id}</code>
+                      </td>
+                      <td>
+                        <code>{row.route}</code>
+                      </td>
+                      <td>{row.kind}</td>
+                      <td>
+                        <span class={`pill pill--${row.statusKind}`}>{row.status}</span>
+                      </td>
+                      <td class="detail-cell">{row.detail}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="hero-panel-cli"
+        role="tabpanel"
+        aria-labelledby="hero-tab-cli"
+        class="frame-cli"
+        hidden
+      >
+        <pre><code>{DEMO_CLI_OUTPUT}</code></pre>
+      </div>
+    </div>
+
+    <div class="hero-actions hero-enter--delay">
+      <a href="/#quickstart" class="btn btn--primary">Get started</a>
+      <a
+        href={`${SITE.docsBase}/README.md`}
+        class="btn btn--outline"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Read the documentation
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-stage {
+    position: relative;
+    padding-top: clamp(48px, 6.5vw, 84px);
+    padding-bottom: clamp(64px, 8vw, 108px);
+    background-color: var(--tw-bg);
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 64%;
+    background-color: var(--tw-hero-tint);
+    border-bottom: 1px solid rgba(17, 22, 27, 0.08);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-header {
+    text-align: center;
+    max-width: 720px;
+  }
+
+  .hero-title {
+    margin: 0 0 24px;
+    font-size: var(--text-hero);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--tw-ink);
+  }
+
+  .hero-title__light {
+    display: block;
+    font-weight: 400;
+  }
+
+  .hero-title__bold {
+    display: block;
+    font-weight: 600;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
+    list-style: none;
+    margin: 0 0 42px;
+    padding: 10px 22px;
+    background-color: var(--tw-bg);
+    border: 1.5px solid var(--tw-ink);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--tw-ink);
+  }
+
+  .hero-pill li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .product-frame {
+    width: 100%;
+    max-width: 920px;
+    background-color: var(--tw-bg);
+    border: 2px solid var(--tw-ink);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 20px 45px -28px rgba(17, 22, 27, 0.25);
+  }
+
+  .frame-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background-color: var(--tw-ink);
+    color: var(--tw-paper);
+  }
+
+  .frame-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .frame-tabs {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .frame-tab {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tw-slate);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+
+  .frame-tab.is-active {
+    background-color: var(--tw-signal);
+    color: var(--tw-ink);
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .frame-tab {
+      min-height: 44px;
+    }
+  }
+
+  .frame-target {
+    font-size: var(--text-xs);
+    color: var(--tw-slate);
+  }
+
+  .frame-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 250px;
+  }
+
+  @media (min-width: 768px) {
+    .frame-body {
+      grid-template-columns: 190px minmax(0, 1fr);
+    }
+  }
+
+  .frame-body[hidden],
+  .frame-cli[hidden] {
+    display: none;
+  }
+
+  .frame-sidebar {
+    display: none;
+    padding: 16px;
+    background-color: var(--tw-paper);
+    border-right: 1px solid var(--tw-border);
+  }
+
+  @media (min-width: 768px) {
+    .frame-sidebar {
+      display: block;
+    }
+  }
+
+  .sidebar-label {
+    margin: 0 0 10px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--tw-muted);
+  }
+
+  .sidebar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--text-xs);
+    color: var(--tw-muted);
+  }
+
+  .sidebar-list li {
+    padding: 6px 8px;
+    border-radius: 4px;
+  }
+
+  .sidebar-list li.is-selected {
+    background-color: var(--tw-signal-soft);
+    color: var(--tw-ink);
+    font-weight: 600;
+    border: 1px solid var(--tw-signal);
+  }
+
+  .frame-main {
+    padding: 16px 18px;
+    min-width: 0;
+  }
+
+  .frame-main__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: var(--text-sm);
+  }
+
+  .crumb {
+    color: var(--tw-muted);
+  }
+
+  .crumb strong {
+    color: var(--tw-ink);
+  }
+
+  .status-note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--tw-muted);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+
+  .preview-table th {
+    padding: 8px;
+    border-bottom: 1px solid var(--tw-border);
+    color: var(--tw-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .preview-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--tw-border);
+    vertical-align: middle;
+  }
+
+  .preview-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .preview-table code {
+    background-color: var(--tw-paper);
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: var(--tw-ink);
+  }
+
+  .detail-cell {
+    color: var(--tw-muted);
+    min-width: 210px;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.7rem;
+  }
+
+  .pill--pass {
+    background-color: var(--tw-pass-bg);
+    color: var(--tw-pass-fg);
+  }
+
+  .pill--fail {
+    background-color: var(--tw-fail-bg);
+    color: var(--tw-fail-fg);
+  }
+
+  .frame-cli {
+    padding: 20px;
+    background-color: var(--tw-paper);
+    min-height: 250px;
+  }
+
+  .frame-cli pre {
+    margin: 0;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    color: var(--tw-ink);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 34px;
+  }
+</style>
+
+<script>
+  function initHeroTabs() {
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[id^="hero-tab-"]'));
+    if (!tabs.length || tabs[0].dataset.bound === "true") return;
+
+    const activate = (target: HTMLButtonElement) => {
+      for (const tab of tabs) {
+        const selected = tab === target;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        tab.classList.toggle("is-active", selected);
+        const id = tab.getAttribute("aria-controls");
+        if (id) {
+          const panel = document.getElementById(id);
+          if (panel) panel.hidden = !selected;
+        }
+      }
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.dataset.bound = "true";
+      tab.addEventListener("click", () => activate(tab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const next =
+            event.key === "ArrowRight"
+              ? tabs[(idx + 1) % tabs.length]
+              : tabs[(idx - 1 + tabs.length) % tabs.length];
+          next.focus();
+          activate(next);
+        }
+      });
+    });
+  }
+
+  initHeroTabs();
+  document.addEventListener("astro:page-load", initHeroTabs);
+</script>

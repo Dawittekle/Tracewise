@@ -53,6 +53,7 @@ def test_wheel_and_sdist_contents_and_clean_install_report(tmp_path: Path) -> No
         sdist_names = tf.getnames()
         assert not any("docs/brand/source/full_size.png" in n for n in sdist_names)
         assert not any("/mydocs/" in n for n in sdist_names)
+        assert not any("/website/" in n for n in sdist_names)
         assert any(
             n.endswith("src/tracewise/reporting/assets/fonts/ibm-plex-sans-latin-400.woff2")
             for n in sdist_names
