@@ -1,0 +1,111 @@
+---
+import FooterWordmarkCanvas from "./FooterWordmarkCanvas.astro";
+import { SITE } from "../data/site";
+
+const FOOTER_LINKS = [
+  { label: "Documentation", href: `${SITE.docsBase}/README.md`, external: true },
+  { label: "AI & Privacy", href: `${SITE.docsBase}/architecture/provider-privacy.md`, external: true },
+  { label: "Contributing", href: `${SITE.docsBase}/CONTRIBUTING.md`, external: true },
+  { label: "Security", href: SITE.securityUrl, external: true },
+  { label: "Discussions", href: SITE.discussionsUrl, external: true },
+  { label: "GitHub", href: SITE.repoUrl, external: true },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <img src="/brand/tracewise-mark.svg" alt="" width="20" height="20" />
+        <span>&copy; 2026 Tracewise Contributors ·{" "}
+          <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">MIT License</a>
+        </span>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer navigation">
+        {
+          FOOTER_LINKS.map((item) => (
+            <a
+              href={item.href}
+              class="footer-link"
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+
+  <div class="wordmark-wrap">
+    <FooterWordmarkCanvas />
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--tw-paper);
+    border-top: 1px solid var(--tw-border);
+    padding-top: clamp(32px, 5vw, 48px);
+    padding-bottom: 0;
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-bottom: clamp(20px, 3vw, 32px);
+    border-bottom: 1px solid var(--tw-border);
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-xs);
+    color: var(--tw-muted);
+  }
+
+  .footer-brand a {
+    color: var(--tw-ink);
+    font-weight: 600;
+    text-underline-offset: 2px;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: var(--text-sm);
+    color: var(--tw-ink);
+    text-decoration: none;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .footer-link:hover {
+    opacity: 0.65;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .footer-link {
+      min-height: 44px;
+    }
+  }
+
+  .wordmark-wrap {
+    padding-top: clamp(14px, 2.5vw, 24px);
+  }
+</style>
