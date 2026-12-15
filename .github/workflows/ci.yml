@@ -64,7 +64,7 @@ jobs:
         run: uv sync --locked --all-groups --python ${{ matrix.python-version }}
 
       - name: Run unit, integration, and security tests
-        run: uv run pytest -m "not docker and not browser and not performance"
+        run: uv run pytest -m "not docker and not browser and not performance and not live_llm"
 
   browser-integration:
     name: Browser Integration Tests
