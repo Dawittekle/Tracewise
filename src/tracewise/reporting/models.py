@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from tracewise.core.ai import LLMUsageRecord
 from tracewise.core.execution import RunSummary
 from tracewise.core.performance import LoadRunMetrics
 from tracewise.evidence.redactor import redact_text, redact_url
@@ -29,6 +30,7 @@ class ReportBundle(BaseModel):
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     run: RunSummary
     performance_runs: list[LoadRunMetrics] = Field(default_factory=list)
+    ai_usage: list[LLMUsageRecord] = Field(default_factory=list)
     has_visual_artifacts: bool = False
     privacy_notice: str = PRIVACY_NOTICE
 
@@ -37,6 +39,7 @@ def build_report_bundle(
     summary: RunSummary,
     *,
     performance_runs: list[LoadRunMetrics] | None = None,
+    ai_usage: list[LLMUsageRecord] | None = None,
 ) -> ReportBundle:
     """Apply defense-in-depth redaction and build a ReportBundle."""
     redacted_findings = [
@@ -99,6 +102,7 @@ def build_report_bundle(
     return ReportBundle(
         run=safe_run,
         performance_runs=list(performance_runs or []),
+        ai_usage=list(ai_usage or []),
         has_visual_artifacts=has_visual,
     )
 
@@ -109,6 +113,7 @@ def write_reports(
     formats: list[ReportFormat],
     *,
     performance_runs: list[LoadRunMetrics] | None = None,
+    ai_usage: list[LLMUsageRecord] | None = None,
 ) -> dict[str, Path]:
     """Render and write requested offline report formats to output_dir."""
     from tracewise.reporting.html_renderer import render_html_report
@@ -116,7 +121,11 @@ def write_reports(
     from tracewise.reporting.markdown_renderer import render_markdown_report
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    bundle = build_report_bundle(summary, performance_runs=performance_runs)
+    bundle = build_report_bundle(
+        summary,
+        performance_runs=performance_runs,
+        ai_usage=ai_usage,
+    )
     written: dict[str, Path] = {}
 
     if "json" in formats:

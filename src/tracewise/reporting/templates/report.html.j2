@@ -416,6 +416,45 @@
     </section>
     {% endif %}
 
+    {% if bundle.ai_usage %}
+    <section class="card">
+      <h2>AI Planning Usage (BYOK)</h2>
+      <p class="muted"><small>Estimated provider cost (USD); local calculation only, not a provider invoice.</small></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>Provider / Model</th>
+              <th>Status</th>
+              <th>Input</th>
+              <th>Output</th>
+              <th>Estimated Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in bundle.ai_usage %}
+            <tr>
+              <td><code>{{ rec.request_id }}</code></td>
+              <td>{{ rec.provider }} / <code>{{ rec.model_id }}</code></td>
+              <td>{{ rec.status }}</td>
+              <td>{{ rec.input_tokens if rec.input_tokens is not none else "n/a" }}</td>
+              <td>{{ rec.output_tokens if rec.output_tokens is not none else "n/a" }}</td>
+              <td>
+                {% if rec.estimated_cost_usd is not none %}
+                  ${{ rec.estimated_cost_usd }} USD ({{ rec.cost_status }})
+                {% else %}
+                  cost unavailable
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
     <footer class="footer-note">
       Generated offline by Tracewise · Typography: IBM Plex Sans &amp; IBM Plex Mono (SIL Open Font License 1.1).
     </footer>

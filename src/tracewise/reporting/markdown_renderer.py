@@ -106,4 +106,28 @@ def render_markdown_report(bundle: ReportBundle) -> str:
                 ]
             )
 
+    if bundle.ai_usage:
+        lines.extend(
+            [
+                "## AI Planning Usage (BYOK)",
+                "",
+                "_Estimated provider cost (USD); local calculation only, not a provider invoice._",
+                "",
+            ]
+        )
+        for rec in bundle.ai_usage:
+            cost_disp = (
+                f"${rec.estimated_cost_usd} USD ({rec.cost_status})"
+                if rec.estimated_cost_usd is not None
+                else "cost unavailable"
+            )
+            in_tok = rec.input_tokens if rec.input_tokens is not None else "n/a"
+            out_tok = rec.output_tokens if rec.output_tokens is not None else "n/a"
+            lines.append(
+                f"- `{_safe_md(rec.request_id)}` "
+                f"(`{_safe_md(rec.provider)}/{_safe_md(rec.model_id)}`, `{rec.status}`): "
+                f"in={in_tok}, out={out_tok}, cost={cost_disp}"
+            )
+        lines.append("")
+
     return "\n".join(lines)
