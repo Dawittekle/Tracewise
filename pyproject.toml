@@ -63,6 +63,7 @@ packages = ["src/tracewise"]
 exclude = [
     "docs/brand/source/full_size.png",
     "mydocs/**",
+    "website/**",
 ]
 
 [tool.ruff]
