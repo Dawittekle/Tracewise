@@ -1,0 +1,11 @@
+# Astro build outputs and dependencies
+dist/
+.astro/
+node_modules/
+test-results/
+playwright-report/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
